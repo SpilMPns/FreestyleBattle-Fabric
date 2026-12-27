@@ -123,31 +123,7 @@ public final class FreestyleCommands {
                         context.getSource().sendFeedback(() -> Text.literal(BattleRoundManager.musicStatus(player)), false);
                         return 1;
                     }))
-                    .then(literal("mode")
-                        .then(argument("mode", com.mojang.brigadier.arguments.StringArgumentType.word())
-                            .suggests((context, builder) -> {
-                                builder.suggest("random");
-                                builder.suggest("fixed");
-                                builder.suggest("off");
-                                return builder.buildFuture();
-                            })
-                            .executes(context -> BattleRoundManager.configureMusic(
-                                context.getSource().getPlayerOrThrow(),
-                                com.mojang.brigadier.arguments.StringArgumentType.getString(context, "mode"), 0, null) ? 1 : 0)))
-                    .then(literal("tier")
-                        .then(argument("tier", IntegerArgumentType.integer(1, 5))
-                            .executes(context -> BattleRoundManager.configureMusic(
-                                context.getSource().getPlayerOrThrow(), null,
-                                IntegerArgumentType.getInteger(context, "tier"), null) ? 1 : 0)))
-                    .then(literal("beat")
-                        .then(argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
-                            .suggests((context, builder) -> {
-                                com.freestyle.mod.client.BeatCatalog.all().forEach(beat -> builder.suggest(beat.id()));
-                                return builder.buildFuture();
-                            })
-                            .executes(context -> BattleRoundManager.configureMusic(
-                                context.getSource().getPlayerOrThrow(), "fixed", 0,
-                                com.mojang.brigadier.arguments.StringArgumentType.getString(context, "id")) ? 1 : 0))))
+                    )
                 .then(literal("round").requires(source -> source.hasPermissionLevel(2))
                     .then(literal("start")
                         .then(argument("seconds", IntegerArgumentType.integer(10, 180))
