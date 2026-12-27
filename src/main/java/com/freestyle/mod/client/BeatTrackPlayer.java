@@ -1,0 +1,63 @@
+package com.freestyle.mod.client;
+
+import com.freestyle.mod.registry.FreestyleSounds;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.AbstractSoundInstance;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.random.Random;
+
+/** Client-side streaming music playback controlled by the server's round state. */
+public final class BeatTrackPlayer {
+    private static String activeBeat = "";
+    private static long scheduledStartNanos;
+    private static boolean startPending;
+
+    private BeatTrackPlayer() {}
+
+    public static void start(String beatId) {
+        if (BeatCatalog.byId(beatId) == null) return;
+        stop();
+        activeBeat = beatId.toLowerCase(java.util.Locale.ROOT);
+        // Give both participants a short common lead-in after receiving the server packet.
+        scheduledStartNanos = System.nanoTime() + 350_000_000L;
+        startPending = true;
+    }
+
+    public static void stop() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        startPending = false;
+        if (!activeBeat.isEmpty()) {
+            client.getSoundManager().stopSounds(
+                Identifier.of("freestyle", "beat." + activeBeat), SoundCategory.MUSIC
+            );
+        }
+        activeBeat = "";
+    }
+
+    public static void tick(MinecraftClient client) {
+        if (!startPending || System.nanoTime() < scheduledStartNanos) return;
+        startPending = false;
+        if (client.player == null || client.world == null || activeBeat.isEmpty()) return;
+        SoundEvent event = FreestyleSounds.beat(activeBeat);
+        if (event != null) {
+            client.getSoundManager().play(new LoopingBeatSound(event));
+        }
+    }
+
+    public static String activeBeat() {
+        return activeBeat;
+    }
+
+    private static final class LoopingBeatSound extends AbstractSoundInstance {
+        private LoopingBeatSound(SoundEvent event) {
+            super(event, SoundCategory.MUSIC, Random.create());
+            this.repeat = true;
+            this.repeatDelay = 0;
+            this.volume = 0.75F;
+            this.pitch = 1.0F;
+            this.relative = true;
+        }
+    }
+}
