@@ -43,6 +43,7 @@ public final class FreestyleMod implements ModInitializer {
         BeatNetwork.register();
         FreestyleCommands.register();
         ServerTickEvents.END_SERVER_TICK.register(BattleRoundManager::onServerTick);
+        ServerTickEvents.END_SERVER_TICK.register(MobChallengeManager::onServerTick);
 
         // Do not leave an orphaned session when a participant disconnects.
         ServerPlayConnectionEvents.DISCONNECT.register(
