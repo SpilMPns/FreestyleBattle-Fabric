@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.command.argument.EntityArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.freestyle.mod.battle.BattleScoreManager;
+import com.freestyle.mod.battle.WordRoundManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -82,6 +83,17 @@ public final class FreestyleCommands {
                         .executes(context -> BattleScoreManager.submit(
                             context.getSource().getPlayerOrThrow(),
                             IntegerArgumentType.getInteger(context, "points")) ? 1 : 0)))
+                 .then(literal("target").requires(source -> source.hasPermissionLevel(2))
+                    .then(argument("player", EntityArgumentType.player())
+                        .then(argument("words", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                            .executes(context -> WordRoundManager.setTarget(
+                                EntityArgumentType.getPlayer(context, "player"),
+                                com.mojang.brigadier.arguments.StringArgumentType.getString(context, "words")) ? 1 : 0))))
+                .then(literal("transcript")
+                    .then(argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                        .executes(context -> BattleScoreManager.submitTranscript(
+                            context.getSource().getPlayerOrThrow(),
+                            com.mojang.brigadier.arguments.StringArgumentType.getString(context, "text")) ? 1 : 0)))
                 .then(literal("judge").requires(source -> source.hasPermissionLevel(2))
                     .then(argument("player", EntityArgumentType.player())
                         .then(argument("points", IntegerArgumentType.integer(0, 10))
