@@ -109,6 +109,25 @@ public final class FreestyleClient implements ClientModInitializer {
                     context.getSource().sendFeedback(Text.literal("§7" + VoskVoiceService.status()));
                     return 1;
                 }))
+                .then(ClientCommandManager.literal("submit").executes(context -> {
+                    String transcript = VoskVoiceService.lastTranscript();
+                    if (transcript == null || transcript.isBlank()) {
+                        context.getSource().sendFeedback(Text.literal("§eСначала выполни /freestylevoice recognize ru|en."));
+                        return 0;
+                    }
+                    if (transcript.length() > 1000) {
+                        context.getSource().sendFeedback(Text.literal("§cТекст слишком длинный для отправки на сервер."));
+                        return 0;
+                    }
+                    MinecraftClient client = MinecraftClient.getInstance();
+                    if (client.player == null || client.player.networkHandler == null) {
+                        context.getSource().sendFeedback(Text.literal("§cНет подключения к серверу."));
+                        return 0;
+                    }
+                    client.player.networkHandler.sendChatCommand("freestyle battle transcript " + transcript);
+                    context.getSource().sendFeedback(Text.literal("§aОтправлен только распознанный текст; WAV-файл остаётся на устройстве."));
+                    return 1;
+                }))
                 .then(ClientCommandManager.literal("model")
                     .then(ClientCommandManager.argument("language", StringArgumentType.word())
                         .suggests((context, builder) -> {
@@ -148,7 +167,7 @@ public final class FreestyleClient implements ClientModInitializer {
                             return 1;
                         })))
                 .executes(context -> {
-                    context.getSource().sendFeedback(Text.literal("§7Использование: /freestylevoice model ru|en, recognize ru|en, status"));
+                    context.getSource().sendFeedback(Text.literal("§7Использование: /freestylevoice model ru|en, recognize ru|en, status, submit"));
                     return 1;
                 }))
         );
