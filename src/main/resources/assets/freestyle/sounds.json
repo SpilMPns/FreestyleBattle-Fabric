@@ -2,13 +2,818 @@
   "judge.drumroll": {
     "subtitle": "subtitles.freestyle.judge.drumroll",
     "sounds": [
-      { "name": "freestyle:judge/drumroll", "stream": true }
+      {
+        "name": "freestyle:judge/drumroll",
+        "stream": true
+      }
     ]
   },
   "judge.boom": {
     "subtitle": "subtitles.freestyle.judge.boom",
     "sounds": [
-      { "name": "freestyle:judge/boom" }
+      {
+        "name": "freestyle:judge/boom"
+      }
+    ]
+  },
+  "beat.01": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/01",
+        "stream": true
+      }
+    ]
+  },
+  "beat.01b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/01b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.02": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/02",
+        "stream": true
+      }
+    ]
+  },
+  "beat.02b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/02b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.03": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/03",
+        "stream": true
+      }
+    ]
+  },
+  "beat.03b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/03b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.04": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/04",
+        "stream": true
+      }
+    ]
+  },
+  "beat.04b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/04b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.05": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/05",
+        "stream": true
+      }
+    ]
+  },
+  "beat.05b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/05b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.06": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/06",
+        "stream": true
+      }
+    ]
+  },
+  "beat.06b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/06b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.07": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/07",
+        "stream": true
+      }
+    ]
+  },
+  "beat.07b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/07b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.08": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/08",
+        "stream": true
+      }
+    ]
+  },
+  "beat.08b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/08b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.09": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/09",
+        "stream": true
+      }
+    ]
+  },
+  "beat.09b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/09b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.10": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/10",
+        "stream": true
+      }
+    ]
+  },
+  "beat.10b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/10b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.11": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/11",
+        "stream": true
+      }
+    ]
+  },
+  "beat.11b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/11b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.12": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/12",
+        "stream": true
+      }
+    ]
+  },
+  "beat.12b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/12b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.13": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/13",
+        "stream": true
+      }
+    ]
+  },
+  "beat.13b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/13b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.14": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/14",
+        "stream": true
+      }
+    ]
+  },
+  "beat.14b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/14b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.15": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/15",
+        "stream": true
+      }
+    ]
+  },
+  "beat.15b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/15b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.16": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/16",
+        "stream": true
+      }
+    ]
+  },
+  "beat.16b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/16b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.17": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/17",
+        "stream": true
+      }
+    ]
+  },
+  "beat.17b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/17b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.18": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/18",
+        "stream": true
+      }
+    ]
+  },
+  "beat.18b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/18b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.19": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/19",
+        "stream": true
+      }
+    ]
+  },
+  "beat.19b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/19b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.20": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/20",
+        "stream": true
+      }
+    ]
+  },
+  "beat.20b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/20b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.21": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/21",
+        "stream": true
+      }
+    ]
+  },
+  "beat.21b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/21b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.22": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/22",
+        "stream": true
+      }
+    ]
+  },
+  "beat.22b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/22b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.23": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/23",
+        "stream": true
+      }
+    ]
+  },
+  "beat.23b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/23b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.24": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/24",
+        "stream": true
+      }
+    ]
+  },
+  "beat.24b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/24b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.25": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/25",
+        "stream": true
+      }
+    ]
+  },
+  "beat.25b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/25b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.26": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/26",
+        "stream": true
+      }
+    ]
+  },
+  "beat.26b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/26b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.27": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/27",
+        "stream": true
+      }
+    ]
+  },
+  "beat.27b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/27b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.28": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/28",
+        "stream": true
+      }
+    ]
+  },
+  "beat.28b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/28b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.29": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/29",
+        "stream": true
+      }
+    ]
+  },
+  "beat.29b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/29b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.30": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/30",
+        "stream": true
+      }
+    ]
+  },
+  "beat.30b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/30b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.31": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/31",
+        "stream": true
+      }
+    ]
+  },
+  "beat.31b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/31b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.32": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/32",
+        "stream": true
+      }
+    ]
+  },
+  "beat.32b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/32b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.33": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/33",
+        "stream": true
+      }
+    ]
+  },
+  "beat.33b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/33b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.34": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/34",
+        "stream": true
+      }
+    ]
+  },
+  "beat.34b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/34b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.35": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/35",
+        "stream": true
+      }
+    ]
+  },
+  "beat.35b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/35b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.36": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/36",
+        "stream": true
+      }
+    ]
+  },
+  "beat.36b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/36b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.37": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/37",
+        "stream": true
+      }
+    ]
+  },
+  "beat.37b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/37b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.38": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/38",
+        "stream": true
+      }
+    ]
+  },
+  "beat.38b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/38b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.39": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/39",
+        "stream": true
+      }
+    ]
+  },
+  "beat.39b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/39b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.40": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/40",
+        "stream": true
+      }
+    ]
+  },
+  "beat.40b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/40b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.41": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/41",
+        "stream": true
+      }
+    ]
+  },
+  "beat.41b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/41b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.42": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/42",
+        "stream": true
+      }
+    ]
+  },
+  "beat.42b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/42b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.43": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/43",
+        "stream": true
+      }
+    ]
+  },
+  "beat.43b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/43b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.44": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/44",
+        "stream": true
+      }
+    ]
+  },
+  "beat.44b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/44b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.45": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/45",
+        "stream": true
+      }
+    ]
+  },
+  "beat.45b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/45b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.46": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/46",
+        "stream": true
+      }
+    ]
+  },
+  "beat.46b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/46b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.47": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/47",
+        "stream": true
+      }
+    ]
+  },
+  "beat.47b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/47b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.48": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/48",
+        "stream": true
+      }
+    ]
+  },
+  "beat.48b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/48b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.49": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/49",
+        "stream": true
+      }
+    ]
+  },
+  "beat.49b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/49b",
+        "stream": true
+      }
+    ]
+  },
+  "beat.50": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/50",
+        "stream": true
+      }
+    ]
+  },
+  "beat.50b": {
+    "sounds": [
+      {
+        "name": "freestyle:beats/50b",
+        "stream": true
+      }
     ]
   }
 }
