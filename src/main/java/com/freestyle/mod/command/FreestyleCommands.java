@@ -56,9 +56,15 @@ public final class FreestyleCommands {
                     BattleManager.end(context.getSource().getPlayerOrThrow()) ? 1 : 0))
                 .then(literal("score").requires(source -> source.hasPermissionLevel(2))
                     .then(argument("points", IntegerArgumentType.integer(0, 10))
-                    .executes(context -> BattleScoreManager.submit(
-                        context.getSource().getPlayerOrThrow(),
-                        IntegerArgumentType.getInteger(context, "points")) ? 1 : 0))))
+                        .executes(context -> BattleScoreManager.submit(
+                            context.getSource().getPlayerOrThrow(),
+                            IntegerArgumentType.getInteger(context, "points")) ? 1 : 0)))
+                .then(literal("judge").requires(source -> source.hasPermissionLevel(2))
+                    .then(argument("player", EntityArgumentType.player())
+                        .then(argument("points", IntegerArgumentType.integer(0, 10))
+                            .executes(context -> BattleScoreManager.judge(
+                                EntityArgumentType.getPlayer(context, "player"),
+                                IntegerArgumentType.getInteger(context, "points")) ? 1 : 0)))))
             .then(literal("reload").requires(source -> source.hasPermissionLevel(2)).executes(context -> {
                 FreestyleConfig.load();
                 context.getSource().sendFeedback(() -> Text.literal("FreestyleBattle config reloaded."), true);
