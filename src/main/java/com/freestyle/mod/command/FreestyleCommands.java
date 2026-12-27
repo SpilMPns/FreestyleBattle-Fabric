@@ -6,7 +6,7 @@ import com.freestyle.mod.config.FreestyleConfig;
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.command.argument.EntityArgumentType;
-import net.minecraft.command.argument.IntegerArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.freestyle.mod.battle.BattleScoreManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
