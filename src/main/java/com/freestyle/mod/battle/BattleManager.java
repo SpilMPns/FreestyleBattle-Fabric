@@ -87,6 +87,11 @@ public final class BattleManager {
         return BY_PLAYER.get(player.getUuid());
     }
 
+    /** Internal lookup used by the timed round lifecycle. */
+    public static BattleSession getById(UUID playerId) {
+        return BY_PLAYER.get(playerId);
+    }
+
     public record BattleSession(UUID firstId, UUID secondId, String firstName,
                                 String secondName, long startedAt) {
         public UUID opponentOf(UUID playerId) {
