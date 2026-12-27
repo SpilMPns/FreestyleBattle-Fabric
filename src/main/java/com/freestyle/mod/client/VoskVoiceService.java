@@ -200,7 +200,11 @@ public final class VoskVoiceService {
     private static void loadNativeLibraryIfConfigured() {
         String nativePath = System.getenv("FREESTYLE_VOSK_LIBRARY");
         if (nativePath != null && !nativePath.isBlank()) {
-            System.load(Path.of(nativePath).toAbsolutePath().toString());
+            Path library = Path.of(nativePath).toAbsolutePath();
+            String existing = System.getProperty("jna.library.path", "");
+            String parent = library.getParent().toString();
+            System.setProperty("jna.library.path", existing.isBlank()
+                ? parent : parent + java.io.File.pathSeparator + existing);
         }
     }
 
