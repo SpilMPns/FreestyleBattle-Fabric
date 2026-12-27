@@ -14,6 +14,9 @@ public final class FreestyleConfig {
     public static boolean peacefulCombat = true;
     public static boolean autoChallenge = false;
     public static boolean loyaltyEnabled = true;
+    public static String geminiApiKey = "";
+    public static String geminiModel = "gemini-2.5-flash";
+    public static int geminiTimeoutSeconds = 45;
 
     private FreestyleConfig() {}
 
@@ -28,6 +31,15 @@ public final class FreestyleConfig {
             peacefulCombat = Boolean.parseBoolean(properties.getProperty("peacefulCombat", "true"));
             autoChallenge = Boolean.parseBoolean(properties.getProperty("autoChallenge", "false"));
             loyaltyEnabled = Boolean.parseBoolean(properties.getProperty("loyaltyEnabled", "true"));
+            geminiApiKey = properties.getProperty("geminiApiKey", "").trim();
+            String model = properties.getProperty("geminiModel", "gemini-2.5-flash").trim();
+            geminiModel = model.matches("gemini-[A-Za-z0-9._-]{1,120}") ? model : "gemini-2.5-flash";
+            try {
+                geminiTimeoutSeconds = Math.max(5, Math.min(120,
+                    Integer.parseInt(properties.getProperty("geminiTimeoutSeconds", "45").trim())));
+            } catch (NumberFormatException ignored) {
+                geminiTimeoutSeconds = 45;
+            }
         } catch (IOException exception) {
             FreestyleMod.LOGGER.error("Could not load config {}", FILE, exception);
         }
@@ -38,8 +50,11 @@ public final class FreestyleConfig {
         defaults.setProperty("peacefulCombat", "true");
         defaults.setProperty("autoChallenge", "false");
         defaults.setProperty("loyaltyEnabled", "true");
+        defaults.setProperty("geminiApiKey", "");
+        defaults.setProperty("geminiModel", "gemini-2.5-flash");
+        defaults.setProperty("geminiTimeoutSeconds", "45");
         try (OutputStream output = Files.newOutputStream(FILE)) {
-            defaults.store(output, "FreestyleBattle configuration");
+            defaults.store(output, "FreestyleBattle configuration. Keep API keys private.");
         }
     }
 }
