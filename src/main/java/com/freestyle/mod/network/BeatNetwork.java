@@ -12,15 +12,15 @@ public final class BeatNetwork {
         PayloadTypeRegistry.playS2C().register(BeatPlaybackPayload.ID, BeatPlaybackPayload.CODEC);
     }
 
-    public static void start(ServerPlayerEntity player, String beatId) {
+    public static void start(ServerPlayerEntity player, String beatId, long startAtMillis) {
         if (player != null && ServerPlayNetworking.canSend(player, BeatPlaybackPayload.ID)) {
-            ServerPlayNetworking.send(player, new BeatPlaybackPayload("start", beatId));
+            ServerPlayNetworking.send(player, new BeatPlaybackPayload("start", beatId, startAtMillis));
         }
     }
 
     public static void stop(ServerPlayerEntity player) {
         if (player != null && ServerPlayNetworking.canSend(player, BeatPlaybackPayload.ID)) {
-            ServerPlayNetworking.send(player, new BeatPlaybackPayload("stop", ""));
+            ServerPlayNetworking.send(player, new BeatPlaybackPayload("stop", "", 0L));
         }
     }
 }
