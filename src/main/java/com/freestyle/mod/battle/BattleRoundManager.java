@@ -48,7 +48,8 @@ public final class BattleRoundManager {
         boolean musicEnabled = !music.mode().equals("off");
         RoundState state = new RoundState(session, cleanTheme, seconds, 0, seconds * TICKS_PER_SECOND,
             BattleScoreManager.score(session.firstId()), BattleScoreManager.score(session.secondId()),
-            musicEnabled ? beat.id() : "OFF", musicEnabled ? beat.bpm() : 0.0,\n            musicEnabled ? Math.max(1, (int) Math.round(1200.0 / beat.bpm())) : 0, 0);
+            musicEnabled ? beat.id() : "OFF", musicEnabled ? beat.bpm() : 0.0,
+            musicEnabled ? Math.max(1, (int) Math.round(1200.0 / beat.bpm())) : 0, 0);
         ACTIVE.put(key, state);
         announce(moderator.getServer(), "§6[Раунд] §fТема: §e" + cleanTheme
             + "§f. Выступает §b" + session.firstName() + "§f — " + seconds + " сек. Бит §d"
@@ -156,10 +157,13 @@ public final class BattleRoundManager {
                 continue;
             }
             int remaining = state.ticksRemaining() - 1;
-            int beatCountdown = state.beatTicksRemaining() - 1;
-            if (beatCountdown <= 0) {
-                playSynchronizedClick(server, state);
-                beatCountdown = Math.max(1, (int) Math.round(1200.0 / state.bpm()));
+            int beatCountdown = state.beatTicksRemaining();
+            if (state.bpm() > 0.0) {
+                beatCountdown--;
+                if (beatCountdown <= 0) {
+                    playSynchronizedClick(server, state);
+                    beatCountdown = Math.max(1, (int) Math.round(1200.0 / state.bpm()));
+                }
             }
             if (remaining > 0) {
                 ACTIVE.replace(entry.getKey(), state, state.withClock(remaining, beatCountdown,
@@ -169,7 +173,8 @@ public final class BattleRoundManager {
             if (state.turn() == 0) {
                 RoundState next = new RoundState(state.session(), state.theme(), state.seconds(),
                     1, state.seconds() * TICKS_PER_SECOND, state.firstScoreBefore(), state.secondScoreBefore(),
-                    state.beatId(), state.bpm(), Math.max(1, (int) Math.round(1200.0 / state.bpm())), 0);
+                    state.beatId(), state.bpm(),
+                    state.bpm() > 0.0 ? Math.max(1, (int) Math.round(1200.0 / state.bpm())) : 0, 0);
                 if (ACTIVE.replace(entry.getKey(), state, next)) {
                     announce(server, "§6[Раунд] §fВремя! Теперь выступает §c"
                         + state.session().secondName() + "§f — " + state.seconds() + " сек. Тема: §e" + state.theme());
@@ -198,7 +203,11 @@ public final class BattleRoundManager {
         if (state == null) return "Раунд не запущен.";
         String performer = state.turn() == 0 ? session.firstName() : session.secondName();
         int secondsLeft = (state.ticksRemaining() + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND;
-        return "Тема: " + state.theme() + "; выступает: " + performer + "; осталось: " + secondsLeft + " сек.";
+        String music = state.bpm() > 0.0
+            ? "Бит " + state.beatId() + " (" + String.format(java.util.Locale.ROOT, "%.1f", state.bpm()) + " BPM)"
+            : "Музыка выключена";
+        return "Тема: " + state.theme() + "; выступает: " + performer + "; осталось: "
+            + secondsLeft + " сек.; " + music + ".";
     }
 
     private static void playSynchronizedClick(MinecraftServer server, RoundState state) {
