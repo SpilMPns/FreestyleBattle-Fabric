@@ -255,8 +255,10 @@ public final class BattleRoundManager {
             BeatNetwork.stop(first);
             BeatNetwork.stop(second);
         } else {
-            BeatNetwork.start(first, beatId);
-            BeatNetwork.start(second, beatId);
+            // One absolute target is shared by both clients to reduce packet-arrival skew.
+            long startAtMillis = System.currentTimeMillis() + 1_500L;
+            BeatNetwork.start(first, beatId, startAtMillis);
+            BeatNetwork.start(second, beatId, startAtMillis);
         }
     }
 
