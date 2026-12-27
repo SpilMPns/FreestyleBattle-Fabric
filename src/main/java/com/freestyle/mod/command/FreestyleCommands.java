@@ -6,6 +6,8 @@ import com.freestyle.mod.config.FreestyleConfig;
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.command.argument.IntegerArgumentType;
+import com.freestyle.mod.battle.BattleScoreManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -37,6 +39,8 @@ public final class FreestyleCommands {
                 } else {
                     source.sendFeedback(() -> Text.literal("Текущий баттл: " + session.firstName()
                         + " против " + session.secondName()), false);
+                    source.sendFeedback(() -> Text.literal("Счёт: " + BattleScoreManager.score(session.firstId())
+                        + " : " + BattleScoreManager.score(session.secondId())), false);
                 }
                 return 1;
             }))
@@ -49,7 +53,11 @@ public final class FreestyleCommands {
                             return BattleManager.start(player, opponent) ? 1 : 0;
                         })))
                 .then(literal("stop").executes(context ->
-                    BattleManager.end(context.getSource().getPlayerOrThrow()) ? 1 : 0)))
+                    BattleManager.end(context.getSource().getPlayerOrThrow()) ? 1 : 0))
+                .then(literal("score").then(argument("points", IntegerArgumentType.integer(0, 10))
+                    .executes(context -> BattleScoreManager.submit(
+                        context.getSource().getPlayerOrThrow(),
+                        IntegerArgumentType.getInteger(context, "points")) ? 1 : 0))))
             .then(literal("reload").requires(source -> source.hasPermissionLevel(2)).executes(context -> {
                 FreestyleConfig.load();
                 context.getSource().sendFeedback(() -> Text.literal("FreestyleBattle config reloaded."), true);
