@@ -8,5 +8,7 @@
   "message.freestyle.hud.disabled": "HUD FreestyleBattle выключен",
   "hud.freestyle.commands": "Команды:",
   "hud.freestyle.toggle_hint": "Нажми B, чтобы скрыть/показать",
-  "key.freestyle.toggle_beat": "Включить/выключить метроном"
+  "key.freestyle.toggle_beat": "Включить/выключить метроном",
+  "key.freestyle.toggle_mic": "Начать/остановить запись микрофона",
+  "message.freestyle.mic.recording": "Идёт запись микрофона"
 }
