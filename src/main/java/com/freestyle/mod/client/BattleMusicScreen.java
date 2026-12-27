@@ -29,10 +29,12 @@ public final class BattleMusicScreen extends Screen {
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Уровень −"), b -> {
             tier = tier <= 1 ? 5 : tier - 1;
+            mode = "random";
             send("freestyle battle music tier " + tier);
         }).dimensions(left, top + 32, 96, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Уровень +"), b -> {
             tier = tier >= 5 ? 1 : tier + 1;
+            mode = "random";
             send("freestyle battle music tier " + tier);
         }).dimensions(left + 204, top + 32, 96, 20).build());
 
