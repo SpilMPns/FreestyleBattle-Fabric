@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class BattleRoundManager {
     private static final Map<UUID, RoundState> ACTIVE = new ConcurrentHashMap<>();
     private static final Map<UUID, SeriesState> SERIES = new ConcurrentHashMap<>();
+    private static final Map<UUID, MusicSettings> MUSIC = new ConcurrentHashMap<>();
     private static final int TICKS_PER_SECOND = 20;
 
     private BattleRoundManager() {}
@@ -39,10 +40,15 @@ public final class BattleRoundManager {
             moderator.sendMessage(Text.literal("Раунд уже идёт. Сначала заверши его."), false);
             return false;
         }
-        BeatCatalog.Beat beat = BeatCatalog.randomForTier(1 + java.util.concurrent.ThreadLocalRandom.current().nextInt(5), "");
+        MusicSettings music = MUSIC.getOrDefault(key, MusicSettings.DEFAULT);
+        BeatCatalog.Beat beat = music.mode().equals("fixed")
+            ? BeatCatalog.byId(music.beatId())
+            : BeatCatalog.randomForTier(music.tier(), "");
+        if (beat == null) beat = BeatCatalog.randomForTier(music.tier(), "");
+        boolean musicEnabled = !music.mode().equals("off");
         RoundState state = new RoundState(session, cleanTheme, seconds, 0, seconds * TICKS_PER_SECOND,
             BattleScoreManager.score(session.firstId()), BattleScoreManager.score(session.secondId()),
-            beat.id(), beat.bpm(), 0, 0);
+            musicEnabled ? beat.id() : "OFF", musicEnabled ? beat.bpm() : 0.0,\n            musicEnabled ? Math.max(1, (int) Math.round(1200.0 / beat.bpm())) : 0, 0);
         ACTIVE.put(key, state);
         announce(moderator.getServer(), "§6[Раунд] §fТема: §e" + cleanTheme
             + "§f. Выступает §b" + session.firstName() + "§f — " + seconds + " сек. Бит §d"
@@ -106,6 +112,40 @@ public final class BattleRoundManager {
         }
         announce(moderator.getServer(), "§6[Раунд] §fРаунд остановлен модератором.");
         return true;
+    }
+
+    public static boolean configureMusic(ServerPlayerEntity player, String mode, int tier, String beatId) {
+        BattleManager.BattleSession session = BattleManager.get(player);
+        if (session == null) {
+            player.sendMessage(Text.literal("Сначала начни баттл."), false);
+            return false;
+        }
+        if (!mode.equals("random") && !mode.equals("fixed") && !mode.equals("off")) {
+            player.sendMessage(Text.literal("Режим: random, fixed или off."), false);
+            return false;
+        }
+        if (tier < 1 || tier > 5) {
+            player.sendMessage(Text.literal("Уровень бита должен быть от 1 до 5."), false);
+            return false;
+        }
+        String cleanId = beatId == null ? "01" : beatId.toLowerCase(java.util.Locale.ROOT);
+        BeatCatalog.Beat selected = BeatCatalog.byId(cleanId);
+        if (selected == null) {
+            player.sendMessage(Text.literal("Неизвестный бит. Используй ID от 01 до 50 и варианты с b."), false);
+            return false;
+        }
+        MUSIC.put(session.firstId(), new MusicSettings(mode, tier, cleanId));
+        player.sendMessage(Text.literal("Музыка баттла: режим " + mode + ", уровень " + tier
+            + ", бит " + cleanId + ". Настройка применится к следующему раунду."), false);
+        return true;
+    }
+
+    public static String musicStatus(ServerPlayerEntity player) {
+        BattleManager.BattleSession session = BattleManager.get(player);
+        if (session == null) return "Нет активного баттла.";
+        MusicSettings settings = MUSIC.getOrDefault(session.firstId(), MusicSettings.DEFAULT);
+        return "Режим: " + settings.mode() + "; уровень: " + settings.tier()
+            + "; выбранный бит: " + settings.beatId() + ".";
     }
 
     public static void onServerTick(MinecraftServer server) {
@@ -205,8 +245,12 @@ public final class BattleRoundManager {
     public static void clear(BattleManager.BattleSession session) {
         if (session != null) {
             ACTIVE.remove(session.firstId());
-            SERIES.remove(session.firstId());
+            SERIES.remove(session.firstId());\n            MUSIC.remove(session.firstId());
         }
+    }
+
+    private record MusicSettings(String mode, int tier, String beatId) {
+        private static final MusicSettings DEFAULT = new MusicSettings("random", 1, "01");
     }
 
     private record SeriesState(BattleManager.BattleSession session, int bestOf,
