@@ -19,6 +19,7 @@ public final class FreestyleClient implements ClientModInitializer {
     private static KeyBinding toggleHud;
     private static KeyBinding toggleBeat;
     private static KeyBinding toggleMic;
+    private static KeyBinding openMusic;
     private static boolean hudVisible = true;
 
     private static String rootMessage(Throwable error) {
@@ -48,6 +49,13 @@ public final class FreestyleClient implements ClientModInitializer {
             "key.freestyle.toggle_mic",
             InputUtil.Type.KEYSYM,
             GLFW.GLFW_KEY_R,
+            "category.freestyle.controls"
+        ));
+
+        openMusic = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.freestyle.open_music",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_M,
             "category.freestyle.controls"
         ));
 
@@ -174,6 +182,11 @@ public final class FreestyleClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             BeatPlayer.tick(client);
+            while (openMusic.wasPressed()) {
+                if (client.player != null) {
+                    client.setScreen(new BattleMusicScreen());
+                }
+            }
             while (toggleBeat.wasPressed()) {
                 if (BeatPlayer.isPlaying()) {
                     BeatPlayer.stop();
