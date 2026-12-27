@@ -90,6 +90,39 @@ public final class FreestyleCommands {
                     }))
                     .then(literal("stop").executes(context ->
                         BattleRoundManager.stopSeries(context.getSource().getPlayerOrThrow()) ? 1 : 0)))
+                .then(literal("music").requires(source -> source.hasPermissionLevel(2))
+                    .then(literal("mode")
+                        .then(argument("mode", com.mojang.brigadier.arguments.StringArgumentType.word())
+                            .suggests((context, builder) -> {
+                                builder.suggest("random"); builder.suggest("fixed"); builder.suggest("off");
+                                return builder.buildFuture();
+                            })
+                            .executes(context -> BattleRoundManager.configureMusic(
+                                context.getSource().getPlayerOrThrow(),
+                                com.mojang.brigadier.arguments.StringArgumentType.getString(context, "mode"),
+                                1, "01") ? 1 : 0)))
+                    .then(literal("tier")
+                        .then(argument("tier", IntegerArgumentType.integer(1, 5))
+                            .executes(context -> BattleRoundManager.configureMusic(
+                                context.getSource().getPlayerOrThrow(), "random",
+                                IntegerArgumentType.getInteger(context, "tier"), "01") ? 1 : 0)))
+                    .then(literal("beat")
+                        .then(argument("beatId", com.mojang.brigadier.arguments.StringArgumentType.word())
+                            .suggests((context, builder) -> {
+                                for (int i = 1; i <= 50; i++) {
+                                    String id = String.format(java.util.Locale.ROOT, "%02d", i);
+                                    builder.suggest(id); builder.suggest(id + "b");
+                                }
+                                return builder.buildFuture();
+                            })
+                            .executes(context -> BattleRoundManager.configureMusic(
+                                context.getSource().getPlayerOrThrow(), "fixed", 1,
+                                com.mojang.brigadier.arguments.StringArgumentType.getString(context, "beatId")) ? 1 : 0)))
+                    .then(literal("status").executes(context -> {
+                        ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                        context.getSource().sendFeedback(() -> Text.literal(BattleRoundManager.musicStatus(player)), false);
+                        return 1;
+                    })))
                 .then(literal("round").requires(source -> source.hasPermissionLevel(2))
                     .then(literal("start")
                         .then(argument("seconds", IntegerArgumentType.integer(10, 180))
