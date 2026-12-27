@@ -1,5 +1,11 @@
 {
   "subtitles.freestyle.judge.drumroll": "Судья: барабанная дробь",
   "subtitles.freestyle.judge.boom": "Судья: эффектный удар",
-  "command.freestyle.status": "FreestyleBattle активен"
+  "command.freestyle.status": "FreestyleBattle активен",
+  "key.freestyle.toggle_hud": "Показать/скрыть HUD FreestyleBattle",
+  "category.freestyle.controls": "FreestyleBattle",
+  "message.freestyle.hud.enabled": "HUD FreestyleBattle включён",
+  "message.freestyle.hud.disabled": "HUD FreestyleBattle выключен",
+  "hud.freestyle.commands": "Команды:",
+  "hud.freestyle.toggle_hint": "Нажми B, чтобы скрыть/показать"
 }
