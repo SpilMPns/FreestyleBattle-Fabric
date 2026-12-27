@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import com.freestyle.mod.command.FreestyleCommands;
 import com.freestyle.mod.config.FreestyleConfig;
 import com.freestyle.mod.registry.FreestyleSounds;
+import com.freestyle.mod.network.BeatNetwork;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import org.slf4j.Logger;
@@ -19,6 +20,7 @@ public final class FreestyleMod implements ModInitializer {
     public void onInitialize() {
         FreestyleConfig.load();
         FreestyleSounds.register();
+        BeatNetwork.register();
         FreestyleCommands.register();
         ServerTickEvents.END_SERVER_TICK.register(BattleRoundManager::onServerTick);
 
