@@ -17,6 +17,7 @@ import org.lwjgl.glfw.GLFW;
 public final class FreestyleClient implements ClientModInitializer {
     private static KeyBinding toggleHud;
     private static KeyBinding toggleBeat;
+    private static KeyBinding toggleMic;
     private static boolean hudVisible = true;
 
     @Override
@@ -32,6 +33,13 @@ public final class FreestyleClient implements ClientModInitializer {
             "key.freestyle.toggle_beat",
             InputUtil.Type.KEYSYM,
             GLFW.GLFW_KEY_N,
+            "category.freestyle.controls"
+        ));
+
+        toggleMic = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.freestyle.toggle_mic",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_R,
             "category.freestyle.controls"
         ));
 
@@ -60,6 +68,32 @@ public final class FreestyleClient implements ClientModInitializer {
                 }))
         );
 
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+            dispatcher.register(ClientCommandManager.literal("freestylemic")
+                .then(ClientCommandManager.literal("start").executes(context -> {
+                    boolean started = MicRecorder.start(MinecraftClient.getInstance().runDirectory.toPath());
+                    context.getSource().sendFeedback(Text.literal(started
+                        ? "§cЗапись микрофона началась. Нажми stop для сохранения."
+                        : "§e" + MicRecorder.status()));
+                    return started ? 1 : 0;
+                }))
+                .then(ClientCommandManager.literal("stop").executes(context -> {
+                    boolean stopped = MicRecorder.stop();
+                    context.getSource().sendFeedback(Text.literal(stopped
+                        ? "§7Останавливаю и сохраняю WAV…"
+                        : "§eСейчас запись не идёт."));
+                    return stopped ? 1 : 0;
+                }))
+                .then(ClientCommandManager.literal("status").executes(context -> {
+                    context.getSource().sendFeedback(Text.literal("§7" + MicRecorder.status()));
+                    return 1;
+                }))
+                .executes(context -> {
+                    context.getSource().sendFeedback(Text.literal("§7Использование: /freestylemic start|stop|status"));
+                    return 1;
+                }))
+        );
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             BeatPlayer.tick(client);
             while (toggleBeat.wasPressed()) {
@@ -70,6 +104,17 @@ public final class FreestyleClient implements ClientModInitializer {
                     BeatCatalog.Beat beat = BeatPlayer.startRandom(1);
                     if (client.player != null) client.player.sendMessage(Text.literal(
                         "§6Бит " + beat.id() + " §7— " + String.format(java.util.Locale.ROOT, "%.1f", beat.bpm()) + " BPM"
+                    ), true);
+                }
+            }
+            while (toggleMic.wasPressed()) {
+                if (MicRecorder.isRecording()) {
+                    MicRecorder.stop();
+                    if (client.player != null) client.player.sendMessage(Text.literal("§7Останавливаю и сохраняю WAV…"), true);
+                } else {
+                    boolean started = MicRecorder.start(client.runDirectory.toPath());
+                    if (client.player != null) client.player.sendMessage(Text.literal(
+                        started ? "§cЗапись микрофона началась — R остановит её." : "§e" + MicRecorder.status()
                     ), true);
                 }
             }
@@ -89,7 +134,7 @@ public final class FreestyleClient implements ClientModInitializer {
 
             int x = 8;
             int y = 8;
-            drawContext.fill(x - 3, y - 3, x + 184, y + 66, 0x90000000);
+            drawContext.fill(x - 3, y - 3, x + 230, y + 80, 0x90000000);
             drawContext.drawTextWithShadow(client.textRenderer,
                 Text.literal("§6FreestyleBattle"), x, y, 0xFFFFFF);
             drawContext.drawTextWithShadow(client.textRenderer,
@@ -100,6 +145,8 @@ public final class FreestyleClient implements ClientModInitializer {
                 Text.literal("/freestyle battle start <ник>"), x, y + 38, 0xFFFFFF);
             drawContext.drawTextWithShadow(client.textRenderer,
                 Text.translatable("hud.freestyle.toggle_hint"), x, y + 51, 0xAAAAAA);
+            drawContext.drawTextWithShadow(client.textRenderer,
+                Text.literal(MicRecorder.status()), x, y + 64, MicRecorder.isRecording() ? 0xFF5555 : 0xAAAAAA);
             if (BeatPlayer.isPlaying() && BeatPlayer.current() != null) {
                 BeatCatalog.Beat beat = BeatPlayer.current();
                 drawContext.drawTextWithShadow(client.textRenderer,
