@@ -77,6 +77,19 @@ public final class FreestyleCommands {
                             ServerPlayerEntity opponent = EntityArgumentType.getPlayer(context, "opponent");
                             return BattleManager.start(player, opponent) ? 1 : 0;
                         })))
+                .then(literal("series").requires(source -> source.hasPermissionLevel(2))
+                    .then(literal("start")
+                        .then(argument("bestOf", IntegerArgumentType.integer(3, 7))
+                            .executes(context -> BattleRoundManager.startSeries(
+                                context.getSource().getPlayerOrThrow(),
+                                IntegerArgumentType.getInteger(context, "bestOf")) ? 1 : 0)))
+                    .then(literal("status").executes(context -> {
+                        ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                        context.getSource().sendFeedback(() -> Text.literal(BattleRoundManager.seriesStatus(player)), false);
+                        return 1;
+                    }))
+                    .then(literal("stop").executes(context ->
+                        BattleRoundManager.stopSeries(context.getSource().getPlayerOrThrow()) ? 1 : 0)))
                 .then(literal("round").requires(source -> source.hasPermissionLevel(2))
                     .then(literal("start")
                         .then(argument("seconds", IntegerArgumentType.integer(10, 180))
