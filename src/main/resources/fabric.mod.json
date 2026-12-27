@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "freestyle",
+  "version": "${version}",
+  "name": "FreestyleBattle",
+  "description": "Fabric port of FreestyleBattle for Minecraft 1.21.1.",
+  "authors": ["VKM", "SpilMPns"],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.freestyle.mod.FreestyleMod"],
+    "client": ["com.freestyle.mod.client.FreestyleClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
