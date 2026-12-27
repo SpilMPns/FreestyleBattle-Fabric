@@ -198,7 +198,8 @@ public final class GeminiAiJudge {
 
     private static String safe(String value) {
         if (value == null) return "";
-        return value.replaceAll("[\\r\\n]+", " ").substring(0, Math.min(value.length(), 300));
+        String cleaned = value.replaceAll("[\\r\\n]+", " ");
+        return cleaned.substring(0, Math.min(cleaned.length(), 300));
     }
 
     public record TestResult(String model, String text) {}
