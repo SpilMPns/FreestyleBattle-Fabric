@@ -43,7 +43,7 @@ public final class BeatTrackPlayer {
         if (!startPending || System.nanoTime() < scheduledStartNanos) return;
         startPending = false;
         if (client.player == null || client.world == null || activeBeat.isEmpty()) return;
-        Identifier trackResource = Identifier.of("freestyle", "sounds/beats/" + activeBeat + ".ogg");
+        Identifier trackResource = Identifier.of("freestyle", "beats/" + activeBeat + ".ogg");
         if (client.getResourceManager().getResource(trackResource).isEmpty()) {
             // Keep the battle playable before optional audio assets are installed.
             BeatCatalog.Beat beat = BeatCatalog.byId(activeBeat);
