@@ -1,0 +1,14 @@
+{
+  "judge.drumroll": {
+    "subtitle": "subtitles.freestyle.judge.drumroll",
+    "sounds": [
+      { "name": "freestyle:judge/drumroll", "stream": true }
+    ]
+  },
+  "judge.boom": {
+    "subtitle": "subtitles.freestyle.judge.boom",
+    "sounds": [
+      { "name": "freestyle:judge/boom" }
+    ]
+  }
+}
