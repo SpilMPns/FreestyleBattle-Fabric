@@ -21,6 +21,13 @@ public final class FreestyleClient implements ClientModInitializer {
     private static KeyBinding toggleMic;
     private static boolean hudVisible = true;
 
+    private static String rootMessage(Throwable error) {
+        Throwable cause = error;
+        while (cause.getCause() != null) cause = cause.getCause();
+        String message = cause.getMessage();
+        return message == null ? cause.getClass().getSimpleName() : message;
+    }
+
     @Override
     public void onInitializeClient() {
         toggleHud = KeyBindingHelper.registerKeyBinding(new KeyBinding(
