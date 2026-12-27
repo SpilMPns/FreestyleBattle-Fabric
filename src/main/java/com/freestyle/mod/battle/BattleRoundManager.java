@@ -15,7 +15,9 @@ public final class BattleRoundManager {
     private static final Map<UUID, RoundState> ACTIVE = new ConcurrentHashMap<>();
     private static final Map<UUID, SeriesState> SERIES = new ConcurrentHashMap<>();
     private static final Map<UUID, MusicSettings> MUSIC = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingRound> PENDING_SERIES_ROUNDS = new ConcurrentHashMap<>();
     private static final int TICKS_PER_SECOND = 20;
+    private static final int SERIES_BREAK_TICKS = 5 * TICKS_PER_SECOND;
 
     private BattleRoundManager() {}
 
@@ -39,6 +41,7 @@ public final class BattleRoundManager {
             moderator.sendMessage(Text.literal("Раунд уже идёт. Сначала заверши его."), false);
             return false;
         }
+        PENDING_SERIES_ROUNDS.remove(key);
         MusicSettings music = MUSIC.getOrDefault(key, MusicSettings.DEFAULT);
         boolean musicEnabled = !music.mode().equals("off");
         BeatCatalog.Beat beat = null;
@@ -91,6 +94,7 @@ public final class BattleRoundManager {
             moderator.sendMessage(Text.literal("Активной серии нет."), false);
             return false;
         }
+        PENDING_SERIES_ROUNDS.remove(session.firstId());
         announce(moderator.getServer(), "§6[Серия] §fСерия остановлена.");
         return true;
     }
@@ -160,6 +164,24 @@ public final class BattleRoundManager {
     }
 
     public static void onServerTick(MinecraftServer server) {
+        for (Map.Entry<UUID, PendingRound> entry : PENDING_SERIES_ROUNDS.entrySet()) {
+            PendingRound pending = entry.getValue();
+            int remaining = pending.ticksRemaining() - 1;
+            if (remaining > 0) {
+                PENDING_SERIES_ROUNDS.replace(entry.getKey(), pending, pending.withTicks(remaining));
+                continue;
+            }
+            if (!PENDING_SERIES_ROUNDS.remove(entry.getKey(), pending)) continue;
+            ServerPlayerEntity moderator = server.getPlayerManager().getPlayer(pending.session().firstId());
+            if (moderator != null && BattleManager.getById(entry.getKey()) != null
+                && SERIES.containsKey(entry.getKey())) {
+                start(moderator, pending.seconds(), pending.theme());
+            } else {
+                SERIES.remove(entry.getKey());
+                announce(server, "§6[Серия] §fАвтопродолжение отменено: участник вышел или баттл завершён.");
+            }
+        }
+
         for (Map.Entry<UUID, RoundState> entry : ACTIVE.entrySet()) {
             RoundState state = entry.getValue();
             if (!state.session().equals(BattleManager.getById(entry.getKey()))) {
@@ -195,6 +217,11 @@ public final class BattleRoundManager {
                 String roundWinner = firstDelta > secondDelta ? state.session().firstName()
                     : secondDelta > firstDelta ? state.session().secondName() : "ничья";
                 updateSeries(server, state.session(), firstDelta, secondDelta);
+                if (SERIES.containsKey(entry.getKey())) {
+                    PENDING_SERIES_ROUNDS.put(entry.getKey(), new PendingRound(
+                        state.session(), state.theme(), state.seconds(), SERIES_BREAK_TICKS));
+                    announce(server, "§6[Серия] §fСледующий раунд начнётся автоматически через 5 секунд.");
+                }
                 announce(server, "§6[Раунд завершён] §fТема: §e" + state.theme()
                     + "§f. Баллы за раунд: §b" + state.session().firstName() + " +" + firstDelta
                     + " §f: §c" + state.session().secondName() + " +" + secondDelta
@@ -265,6 +292,7 @@ public final class BattleRoundManager {
             sendBeatPlayback(server, session, null);
             ACTIVE.remove(session.firstId());
             SERIES.remove(session.firstId());
+            PENDING_SERIES_ROUNDS.remove(session.firstId());
             MUSIC.remove(session.firstId());
         }
     }
@@ -275,6 +303,13 @@ public final class BattleRoundManager {
 
     private record SeriesState(BattleManager.BattleSession session, int bestOf,
                                int firstWins, int secondWins, int completedRounds) {}
+
+    private record PendingRound(BattleManager.BattleSession session, String theme,
+                                int seconds, int ticksRemaining) {
+        PendingRound withTicks(int ticks) {
+            return new PendingRound(session, theme, seconds, ticks);
+        }
+    }
 
     private record RoundState(BattleManager.BattleSession session, String theme,
                               int seconds, int turn, int ticksRemaining,
