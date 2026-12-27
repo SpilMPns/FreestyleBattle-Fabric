@@ -1,6 +1,7 @@
 package com.freestyle.mod.command;
 
 import com.freestyle.mod.battle.BattleManager;
+import com.freestyle.mod.battle.BattleRoundManager;
 import com.freestyle.mod.battle.BattleManager.BattleSession;
 import com.freestyle.mod.config.FreestyleConfig;
 import com.freestyle.mod.judge.GeminiAiJudge;
@@ -76,6 +77,21 @@ public final class FreestyleCommands {
                             ServerPlayerEntity opponent = EntityArgumentType.getPlayer(context, "opponent");
                             return BattleManager.start(player, opponent) ? 1 : 0;
                         })))
+                .then(literal("round").requires(source -> source.hasPermissionLevel(2))
+                    .then(literal("start")
+                        .then(argument("seconds", IntegerArgumentType.integer(10, 180))
+                            .then(argument("theme", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                .executes(context -> BattleRoundManager.start(
+                                    context.getSource().getPlayerOrThrow(),
+                                    IntegerArgumentType.getInteger(context, "seconds"),
+                                    com.mojang.brigadier.arguments.StringArgumentType.getString(context, "theme")) ? 1 : 0))))
+                    .then(literal("stop").executes(context ->
+                        BattleRoundManager.stop(context.getSource().getPlayerOrThrow()) ? 1 : 0))
+                    .then(literal("status").executes(context -> {
+                        ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                        context.getSource().sendFeedback(() -> Text.literal(BattleRoundManager.status(player)), false);
+                        return 1;
+                    })))
                 .then(literal("stop").executes(context ->
                     BattleManager.end(context.getSource().getPlayerOrThrow()) ? 1 : 0))
                 .then(literal("score").requires(source -> source.hasPermissionLevel(2))
