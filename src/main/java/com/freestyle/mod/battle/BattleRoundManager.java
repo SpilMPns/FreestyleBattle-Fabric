@@ -257,7 +257,8 @@ public final class BattleRoundManager {
     public static void clear(BattleManager.BattleSession session) {
         if (session != null) {
             ACTIVE.remove(session.firstId());
-            SERIES.remove(session.firstId());\n            MUSIC.remove(session.firstId());
+            SERIES.remove(session.firstId());
+            MUSIC.remove(session.firstId());
         }
     }
 
