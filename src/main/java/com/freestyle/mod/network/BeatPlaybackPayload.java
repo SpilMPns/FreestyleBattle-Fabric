@@ -8,7 +8,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
 /** Server-to-client command to start or stop a synchronized battle beat. */
-public record BeatPlaybackPayload(String action, String beatId) implements CustomPayload {
+public record BeatPlaybackPayload(String action, String beatId, long startAtMillis) implements CustomPayload {
     public static final Id<BeatPlaybackPayload> ID =
         new Id<>(Identifier.of(FreestyleMod.MOD_ID, "beat_playback"));
 
@@ -16,6 +16,7 @@ public record BeatPlaybackPayload(String action, String beatId) implements Custo
         PacketCodec.tuple(
             PacketCodecs.STRING, BeatPlaybackPayload::action,
             PacketCodecs.STRING, BeatPlaybackPayload::beatId,
+            PacketCodecs.VAR_LONG, BeatPlaybackPayload::startAtMillis,
             BeatPlaybackPayload::new
         );
 
