@@ -60,6 +60,7 @@ public final class BattleManager {
     }
 
     private static void remove(BattleSession session) {
+        BattleScoreManager.clear(session);
         BY_PLAYER.remove(session.firstId(), session);
         BY_PLAYER.remove(session.secondId(), session);
     }
