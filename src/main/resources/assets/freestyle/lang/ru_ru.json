@@ -10,5 +10,6 @@
   "hud.freestyle.toggle_hint": "Нажми B, чтобы скрыть/показать",
   "key.freestyle.toggle_beat": "Включить/выключить метроном",
   "key.freestyle.toggle_mic": "Начать/остановить запись микрофона",
+  "key.freestyle.open_music": "Открыть настройки музыки баттла (M)",
   "message.freestyle.mic.recording": "Идёт запись микрофона"
 }
