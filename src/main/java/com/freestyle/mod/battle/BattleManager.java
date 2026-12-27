@@ -72,6 +72,7 @@ public final class BattleManager {
     }
 
     private static void remove(BattleSession session) {
+        BattleRoundManager.clear(session);
         BattleScoreManager.clear(session);
         WordRoundManager.clear(session.firstId());
         WordRoundManager.clear(session.secondId());
