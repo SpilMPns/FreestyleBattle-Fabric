@@ -1,5 +1,6 @@
 package com.freestyle.mod.battle;
 
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 
@@ -8,9 +9,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Server-authoritative first implementation of battle sessions.
- * A session is keyed by both participants, so neither player can enter two
- * battles at once. All mutations are expected to run on the server thread.
+ * Server-authoritative battle sessions. This is the foundation for the
+ * original mob/player battle rules that are being migrated in later stages.
  */
 public final class BattleManager {
     private static final Map<UUID, BattleSession> BY_PLAYER = new ConcurrentHashMap<>();
@@ -32,27 +32,40 @@ public final class BattleManager {
         BY_PLAYER.put(first.getUuid(), session);
         BY_PLAYER.put(second.getUuid(), session);
 
-        Text announcement = Text.literal("§6[FreestyleBattle] §fБаттл начался: §b"
-            + session.firstName() + " §fпротив §c" + session.secondName() + "§f!");
-        first.getServer().getPlayerManager().broadcast(announcement, false);
+        broadcast(first.getServer(), Text.literal("§6[FreestyleBattle] §fБаттл начался: §b"
+            + session.firstName() + " §fпротив §c" + session.secondName() + "§f!"));
         return true;
     }
 
     public static boolean end(ServerPlayerEntity requester) {
-        BattleSession session = BY_PLAYER.remove(requester.getUuid());
+        BattleSession session = BY_PLAYER.get(requester.getUuid());
         if (session == null) {
             requester.sendMessage(Text.literal("Ты сейчас не участвуешь в баттле."), false);
             return false;
         }
-        BY_PLAYER.remove(session.firstId());
-        BY_PLAYER.remove(session.secondId());
-
-        if (requester.getServer() != null) {
-            requester.getServer().getPlayerManager().broadcast(
-                Text.literal("§6[FreestyleBattle] §fБаттл §b" + session.firstName()
-                    + " §fпротив §c" + session.secondName() + " §fзавершён."), false);
-        }
+        remove(session);
+        broadcast(requester.getServer(), Text.literal("§6[FreestyleBattle] §fБаттл §b"
+            + session.firstName() + " §fпротив §c" + session.secondName() + " §fзавершён."));
         return true;
+    }
+
+    /** Called by Fabric's disconnect lifecycle event. */
+    public static void onDisconnect(ServerPlayerEntity player) {
+        BattleSession session = BY_PLAYER.get(player.getUuid());
+        if (session == null) return;
+
+        remove(session);
+        MinecraftServer server = player.getServer();
+        broadcast(server, Text.literal("§6[FreestyleBattle] §fБаттл завершён: один из участников вышел."));
+    }
+
+    private static void remove(BattleSession session) {
+        BY_PLAYER.remove(session.firstId(), session);
+        BY_PLAYER.remove(session.secondId(), session);
+    }
+
+    private static void broadcast(MinecraftServer server, Text message) {
+        if (server != null) server.getPlayerManager().broadcast(message, false);
     }
 
     public static BattleSession get(ServerPlayerEntity player) {
