@@ -54,7 +54,8 @@ public final class FreestyleCommands {
                         })))
                 .then(literal("stop").executes(context ->
                     BattleManager.end(context.getSource().getPlayerOrThrow()) ? 1 : 0))
-                .then(literal("score").then(argument("points", IntegerArgumentType.integer(0, 10))
+                .then(literal("score").requires(source -> source.hasPermissionLevel(2))
+                    .then(argument("points", IntegerArgumentType.integer(0, 10))
                     .executes(context -> BattleScoreManager.submit(
                         context.getSource().getPlayerOrThrow(),
                         IntegerArgumentType.getInteger(context, "points")) ? 1 : 0))))
