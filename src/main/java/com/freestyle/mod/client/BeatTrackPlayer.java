@@ -33,6 +33,7 @@ public final class BeatTrackPlayer {
                 Identifier.of("freestyle", "beat." + activeBeat), SoundCategory.MUSIC
             );
         }
+        BeatPlayer.stop();
         activeBeat = "";
     }
 
@@ -40,10 +41,15 @@ public final class BeatTrackPlayer {
         if (!startPending || System.nanoTime() < scheduledStartNanos) return;
         startPending = false;
         if (client.player == null || client.world == null || activeBeat.isEmpty()) return;
-        SoundEvent event = FreestyleSounds.beat(activeBeat);
-        if (event != null) {
-            client.getSoundManager().play(new LoopingBeatSound(event));
+        Identifier trackResource = Identifier.of("freestyle", "sounds/beats/" + activeBeat + ".ogg");
+        if (client.getResourceManager().getResource(trackResource).isEmpty()) {
+            // Keep the battle playable before optional audio assets are installed.
+            BeatCatalog.Beat beat = BeatCatalog.byId(activeBeat);
+            if (beat != null) BeatPlayer.start(beat);
+            return;
         }
+        SoundEvent event = FreestyleSounds.beat(activeBeat);
+        if (event != null) client.getSoundManager().play(new LoopingBeatSound(event));
     }
 
     public static String activeBeat() {
