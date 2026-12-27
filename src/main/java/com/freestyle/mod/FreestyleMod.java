@@ -1,6 +1,8 @@
 package com.freestyle.mod;
 
 import com.freestyle.mod.battle.BattleManager;
+import com.freestyle.mod.battle.BattleRoundManager;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import com.freestyle.mod.command.FreestyleCommands;
 import com.freestyle.mod.config.FreestyleConfig;
 import com.freestyle.mod.registry.FreestyleSounds;
@@ -18,6 +20,7 @@ public final class FreestyleMod implements ModInitializer {
         FreestyleConfig.load();
         FreestyleSounds.register();
         FreestyleCommands.register();
+        ServerTickEvents.END_SERVER_TICK.register(BattleRoundManager::onServerTick);
 
         // Do not leave an orphaned session when a participant disconnects.
         ServerPlayConnectionEvents.DISCONNECT.register(
