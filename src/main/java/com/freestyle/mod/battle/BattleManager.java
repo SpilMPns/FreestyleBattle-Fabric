@@ -53,7 +53,7 @@ public final class BattleManager {
         } else {
             verdict = "Ничья";
         }
-        remove(session);
+        remove(session, requester.getServer());
         broadcast(requester.getServer(), Text.literal("§6[FreestyleBattle] §fБаттл §b"
             + session.firstName() + " §fпротив §c" + session.secondName()
             + " §fзавершён. Счёт: §e" + firstScore + " : " + secondScore
@@ -66,13 +66,13 @@ public final class BattleManager {
         BattleSession session = BY_PLAYER.get(player.getUuid());
         if (session == null) return;
 
-        remove(session);
         MinecraftServer server = player.getServer();
+        remove(session, server);
         broadcast(server, Text.literal("§6[FreestyleBattle] §fБаттл завершён: один из участников вышел."));
     }
 
-    private static void remove(BattleSession session) {
-        BattleRoundManager.clear(session);
+    private static void remove(BattleSession session, MinecraftServer server) {
+        BattleRoundManager.clear(session, server);
         BattleScoreManager.clear(session);
         WordRoundManager.clear(session.firstId());
         WordRoundManager.clear(session.secondId());
