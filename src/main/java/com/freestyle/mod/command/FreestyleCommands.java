@@ -100,12 +100,12 @@ public final class FreestyleCommands {
                             .executes(context -> BattleRoundManager.configureMusic(
                                 context.getSource().getPlayerOrThrow(),
                                 com.mojang.brigadier.arguments.StringArgumentType.getString(context, "mode"),
-                                1, "01") ? 1 : 0)))
+                                0, null) ? 1 : 0)))
                     .then(literal("tier")
                         .then(argument("tier", IntegerArgumentType.integer(1, 5))
                             .executes(context -> BattleRoundManager.configureMusic(
-                                context.getSource().getPlayerOrThrow(), "random",
-                                IntegerArgumentType.getInteger(context, "tier"), "01") ? 1 : 0)))
+                                context.getSource().getPlayerOrThrow(), null,
+                                IntegerArgumentType.getInteger(context, "tier"), null) ? 1 : 0)))
                     .then(literal("beat")
                         .then(argument("beatId", com.mojang.brigadier.arguments.StringArgumentType.word())
                             .suggests((context, builder) -> {
@@ -116,7 +116,7 @@ public final class FreestyleCommands {
                                 return builder.buildFuture();
                             })
                             .executes(context -> BattleRoundManager.configureMusic(
-                                context.getSource().getPlayerOrThrow(), "fixed", 1,
+                                context.getSource().getPlayerOrThrow(), "fixed", 0,
                                 com.mojang.brigadier.arguments.StringArgumentType.getString(context, "beatId")) ? 1 : 0)))
                     .then(literal("status").executes(context -> {
                         ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
