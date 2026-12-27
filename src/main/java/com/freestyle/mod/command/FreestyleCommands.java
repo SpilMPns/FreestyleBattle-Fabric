@@ -138,6 +138,37 @@ public final class FreestyleCommands {
                         context.getSource().sendFeedback(() -> Text.literal(BattleRoundManager.status(player)), false);
                         return 1;
                     })))
+                .then(literal("music").requires(source -> source.hasPermissionLevel(2))
+                    .then(literal("status").executes(context -> {
+                        ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                        context.getSource().sendFeedback(() -> Text.literal(BattleRoundManager.musicStatus(player)), false);
+                        return 1;
+                    }))
+                    .then(literal("off").executes(context ->
+                        BattleRoundManager.configureMusic(context.getSource().getPlayerOrThrow(), "off", 1, "01") ? 1 : 0))
+                    .then(literal("random")
+                        .then(argument("tier", IntegerArgumentType.integer(1, 5))
+                            .executes(context -> BattleRoundManager.configureMusic(
+                                context.getSource().getPlayerOrThrow(), "random",
+                                IntegerArgumentType.getInteger(context, "tier"), "01") ? 1 : 0)))
+                    .then(literal("fixed")
+                        .then(argument("beat", com.mojang.brigadier.arguments.StringArgumentType.word())
+                            .suggests((context, builder) -> {
+                                com.freestyle.mod.client.BeatCatalog.all().forEach(beat -> builder.suggest(beat.id()));
+                                return builder.buildFuture();
+                            })
+                            .executes(context -> BattleRoundManager.configureMusic(
+                                context.getSource().getPlayerOrThrow(), "fixed", 1,
+                                com.mojang.brigadier.arguments.StringArgumentType.getString(context, "beat")) ? 1 : 0))))
+                .then(literal("beat").requires(source -> source.hasPermissionLevel(2))
+                    .then(argument("id", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .suggests((context, builder) -> {
+                            com.freestyle.mod.client.BeatCatalog.all().forEach(beat -> builder.suggest(beat.id()));
+                            return builder.buildFuture();
+                        })
+                        .executes(context -> BattleRoundManager.configureMusic(
+                            context.getSource().getPlayerOrThrow(), "fixed", 1,
+                            com.mojang.brigadier.arguments.StringArgumentType.getString(context, "id")) ? 1 : 0)))
                 .then(literal("stop").executes(context ->
                     BattleManager.end(context.getSource().getPlayerOrThrow()) ? 1 : 0))
                 .then(literal("score").requires(source -> source.hasPermissionLevel(2))
