@@ -2,6 +2,7 @@ package com.freestyle.mod.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -9,6 +10,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
+import com.freestyle.mod.network.BeatPlaybackPayload;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
@@ -31,6 +33,10 @@ public final class FreestyleClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientPlayNetworking.registerGlobalReceiver(BeatPlaybackPayload.ID, (payload, context) -> {
+            if (payload.action().equals("start")) BeatTrackPlayer.start(payload.beatId());
+            else if (payload.action().equals("stop")) BeatTrackPlayer.stop();
+        });
         toggleHud = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.freestyle.toggle_hud",
             InputUtil.Type.KEYSYM,
@@ -182,6 +188,7 @@ public final class FreestyleClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             BeatPlayer.tick(client);
+            BeatTrackPlayer.tick(client);
             while (openMusic.wasPressed()) {
                 if (client.player != null) {
                     client.setScreen(new BattleMusicScreen());
