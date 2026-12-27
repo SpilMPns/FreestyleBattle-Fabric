@@ -36,6 +36,31 @@ public final class BattleScoreManager {
         return true;
     }
 
+
+    /** Moderator-assigned score while the target is an active participant. */
+    public static boolean judge(ServerPlayerEntity target, int points) {
+        if (points < 0 || points > 10) {
+            target.sendMessage(Text.literal("Оценка должна быть от 0 до 10."), false);
+            return false;
+        }
+        BattleManager.BattleSession session = BattleManager.get(target);
+        if (session == null) {
+            target.sendMessage(Text.literal("Игрок сейчас не участвует в баттле."), false);
+            return false;
+        }
+        SCORES.merge(target.getUuid(), points, Integer::sum);
+        UUID opponentId = session.opponentOf(target.getUuid());
+        int own = SCORES.getOrDefault(target.getUuid(), 0);
+        int opponent = SCORES.getOrDefault(opponentId, 0);
+        MinecraftServer server = target.getServer();
+        if (server != null) {
+            server.getPlayerManager().broadcast(Text.literal("§6[Судья] §f"
+                + target.getGameProfile().getName() + " получил §e" + points
+                + " §fбаллов. Счёт: §b" + own + " §f: §c" + opponent), false);
+        }
+        return true;
+    }
+
     public static int score(UUID playerId) {
         return SCORES.getOrDefault(playerId, 0);
     }
