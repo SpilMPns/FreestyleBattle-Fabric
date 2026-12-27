@@ -41,15 +41,21 @@ public final class BattleRoundManager {
             return false;
         }
         MusicSettings music = MUSIC.getOrDefault(key, MusicSettings.DEFAULT);
-        BeatCatalog.Beat beat = music.mode().equals("fixed")
-            ? BeatCatalog.byId(music.beatId())
-            : BeatCatalog.randomForTier(music.tier(), "");
-        if (beat == null) beat = BeatCatalog.randomForTier(music.tier(), "");
         boolean musicEnabled = !music.mode().equals("off");
+        BeatCatalog.Beat beat = null;
+        if (musicEnabled) {
+            beat = music.mode().equals("fixed")
+                ? BeatCatalog.byId(music.beatId())
+                : BeatCatalog.randomForTier(music.tier(), music.beatId());
+            if (beat == null) beat = BeatCatalog.randomForTier(music.tier(), "");
+            if (music.mode().equals("random")) {
+                MUSIC.put(key, new MusicSettings(music.mode(), music.tier(), beat.id()));
+            }
+        }
         RoundState state = new RoundState(session, cleanTheme, seconds, 0, seconds * TICKS_PER_SECOND,
             BattleScoreManager.score(session.firstId()), BattleScoreManager.score(session.secondId()),
             musicEnabled ? beat.id() : "OFF", musicEnabled ? beat.bpm() : 0.0,
-            musicEnabled ? Math.max(1, (int) Math.round(1200.0 / beat.bpm())) : 0, 0);
+            musicEnabled ? 1 : 0, 0);
         ACTIVE.put(key, state);
         announce(moderator.getServer(), "§6[Раунд] §fТема: §e" + cleanTheme
             + "§f. Выступает §b" + session.firstName() + "§f — " + seconds + " сек. Бит §d"
@@ -177,7 +183,7 @@ public final class BattleRoundManager {
                 RoundState next = new RoundState(state.session(), state.theme(), state.seconds(),
                     1, state.seconds() * TICKS_PER_SECOND, state.firstScoreBefore(), state.secondScoreBefore(),
                     state.beatId(), state.bpm(),
-                    state.bpm() > 0.0 ? Math.max(1, (int) Math.round(1200.0 / state.bpm())) : 0, 0);
+                    state.bpm() > 0.0 ? 1 : 0, 0);
                 if (ACTIVE.replace(entry.getKey(), state, next)) {
                     announce(server, "§6[Раунд] §fВремя! Теперь выступает §c"
                         + state.session().secondName() + "§f — " + state.seconds() + " сек. Тема: §e" + state.theme());
