@@ -3,6 +3,7 @@ package com.freestyle.mod.battle;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import com.freestyle.mod.judge.GeminiAiJudge;
 
 import java.util.Map;
 import java.util.UUID;
@@ -88,6 +89,55 @@ public final class BattleScoreManager {
             "§6[FreestyleBattle] §f" + player.getGameProfile().getName() + " совпадения: §a"
                 + evaluation.matched() + "/" + evaluation.total() + " §7(" + matched + ") §f— начислено §e"
                 + evaluation.points() + " §fбаллов. Счёт: §b" + own + " §f: §c" + opponent), false);
+        return true;
+    }
+
+
+    /** Starts an explicit operator-requested Gemini transcript review. */
+    public static boolean judgeTranscript(ServerPlayerEntity performer, String transcript) {
+        if (transcript == null || transcript.isBlank() || transcript.length() > 1000) {
+            performer.sendMessage(Text.literal("Текст должен содержать от 1 до 1000 символов."), false);
+            return false;
+        }
+        BattleManager.BattleSession session = BattleManager.get(performer);
+        if (session == null) {
+            performer.sendMessage(Text.literal("Игрок не участвует в активном баттле."), false);
+            return false;
+        }
+        MinecraftServer server = performer.getServer();
+        if (server == null) return false;
+        UUID performerId = performer.getUuid();
+        UUID opponentId = session.opponentOf(performerId);
+        ServerPlayerEntity opponent = server.getPlayerManager().getPlayer(opponentId);
+        String opponentName = opponent == null ? "соперник" : opponent.getGameProfile().getName();
+        performer.sendMessage(Text.literal("Отправляю только текст выступления Gemini-судье..."), false);
+        GeminiAiJudge.judgeTranscript(transcript, "определи по тексту",
+            performer.getGameProfile().getName(), opponentName, "Свободный текстовый раунд")
+            .whenComplete((verdict, error) -> server.execute(() -> {
+                ServerPlayerEntity livePerformer = server.getPlayerManager().getPlayer(performerId);
+                if (livePerformer == null) return;
+                if (error != null) {
+                    Throwable cause = error.getCause() != null ? error.getCause() : error;
+                    livePerformer.sendMessage(Text.literal("Gemini-судья не смог оценить текст: "
+                        + cause.getClass().getSimpleName() + ": " + cause.getMessage()), false);
+                    return;
+                }
+                if (!session.equals(BattleManager.get(livePerformer))) {
+                    livePerformer.sendMessage(Text.literal("Баттл завершился до получения оценки; баллы не начислены."), false);
+                    return;
+                }
+                int points = Math.max(0, Math.min(10, Math.round(verdict.score() / 10.0f)));
+                SCORES.merge(performerId, points, Integer::sum);
+                int own = SCORES.getOrDefault(performerId, 0);
+                int rival = SCORES.getOrDefault(opponentId, 0);
+                String comment = verdict.comment().replaceAll("[\\r\\n]+", " ");
+                if (comment.length() > 180) comment = comment.substring(0, 180);
+                server.getPlayerManager().broadcast(Text.literal(
+                    "§6[Gemini-судья] §f" + livePerformer.getGameProfile().getName()
+                    + ": §e" + points + "/10 §7(рифмы " + verdict.rhymes()
+                    + ", связность " + verdict.coherence() + ", структура " + verdict.rhythm()
+                    + "). §f" + comment + " §7| Счёт: §b" + own + " §f: §c" + rival), false);
+            }));
         return true;
     }
 
