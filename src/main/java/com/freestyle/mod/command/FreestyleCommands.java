@@ -147,7 +147,7 @@ public final class FreestyleCommands {
                             return builder.buildFuture();
                         })
                         .executes(context -> BattleRoundManager.configureMusic(
-                            context.getSource().getPlayerOrThrow(), "fixed", 1,
+                            context.getSource().getPlayerOrThrow(), "fixed", 0,
                             com.mojang.brigadier.arguments.StringArgumentType.getString(context, "id")) ? 1 : 0)))
                 .then(literal("stop").executes(context ->
                     BattleManager.end(context.getSource().getPlayerOrThrow()) ? 1 : 0))
