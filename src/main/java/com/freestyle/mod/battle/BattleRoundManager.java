@@ -52,8 +52,8 @@ public final class BattleRoundManager {
         ACTIVE.put(key, state);
         announce(moderator.getServer(), "§6[Раунд] §fТема: §e" + cleanTheme
             + "§f. Выступает §b" + session.firstName() + "§f — " + seconds + " сек. Бит §d"
-            + beat.id() + "§f (" + String.format(java.util.Locale.ROOT, "%.1f", beat.bpm())
-            + " BPM), метроном синхронизирован для участников.");
+            + (musicEnabled ? beat.id() + "§f (" + String.format(java.util.Locale.ROOT, "%.1f", beat.bpm())
+                + " BPM), метроном синхронизирован для участников." : "музыка отключена для этого раунда."));
         return true;
     }
 
