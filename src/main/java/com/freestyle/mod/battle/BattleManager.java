@@ -43,9 +43,21 @@ public final class BattleManager {
             requester.sendMessage(Text.literal("Ты сейчас не участвуешь в баттле."), false);
             return false;
         }
+        int firstScore = BattleScoreManager.score(session.firstId());
+        int secondScore = BattleScoreManager.score(session.secondId());
+        String verdict;
+        if (firstScore > secondScore) {
+            verdict = "Победитель: " + session.firstName();
+        } else if (secondScore > firstScore) {
+            verdict = "Победитель: " + session.secondName();
+        } else {
+            verdict = "Ничья";
+        }
         remove(session);
         broadcast(requester.getServer(), Text.literal("§6[FreestyleBattle] §fБаттл §b"
-            + session.firstName() + " §fпротив §c" + session.secondName() + " §fзавершён."));
+            + session.firstName() + " §fпротив §c" + session.secondName()
+            + " §fзавершён. Счёт: §e" + firstScore + " : " + secondScore
+            + "§f. §a" + verdict + "§f."));
         return true;
     }
 
