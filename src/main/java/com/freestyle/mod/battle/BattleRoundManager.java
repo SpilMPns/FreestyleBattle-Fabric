@@ -35,7 +35,8 @@ public final class BattleRoundManager {
             moderator.sendMessage(Text.literal("Раунд уже идёт. Сначала заверши его."), false);
             return false;
         }
-        RoundState state = new RoundState(session, cleanTheme, seconds, 0, seconds * TICKS_PER_SECOND);
+        RoundState state = new RoundState(session, cleanTheme, seconds, 0, seconds * TICKS_PER_SECOND,
+            BattleScoreManager.score(session.firstId()), BattleScoreManager.score(session.secondId()));
         ACTIVE.put(key, state);
         announce(moderator.getServer(), "§6[Раунд] §fТема: §e" + cleanTheme
             + "§f. Выступает §b" + session.firstName() + "§f — " + seconds + " сек.");
@@ -71,14 +72,23 @@ public final class BattleRoundManager {
             }
             if (state.turn() == 0) {
                 RoundState next = new RoundState(state.session(), state.theme(), state.seconds(),
-                    1, state.seconds() * TICKS_PER_SECOND);
+                    1, state.seconds() * TICKS_PER_SECOND, state.firstScoreBefore(), state.secondScoreBefore());
                 if (ACTIVE.replace(entry.getKey(), state, next)) {
                     announce(server, "§6[Раунд] §fВремя! Теперь выступает §c"
                         + state.session().secondName() + "§f — " + state.seconds() + " сек. Тема: §e" + state.theme());
                 }
             } else if (ACTIVE.remove(entry.getKey(), state)) {
-                announce(server, "§6[Раунд] §fОба выступления завершены. Тема: §e"
-                    + state.theme() + "§f. Оцените выступления командами /freestyle battle judge или /freestyle battle ai-judge.");
+                int firstDelta = BattleScoreManager.score(state.session().firstId()) - state.firstScoreBefore();
+                int secondDelta = BattleScoreManager.score(state.session().secondId()) - state.secondScoreBefore();
+                String roundWinner = firstDelta > secondDelta ? state.session().firstName()
+                    : secondDelta > firstDelta ? state.session().secondName() : "ничья";
+                announce(server, "§6[Раунд завершён] §fТема: §e" + state.theme()
+                    + "§f. Баллы за раунд: §b" + state.session().firstName() + " +" + firstDelta
+                    + " §f: §c" + state.session().secondName() + " +" + secondDelta
+                    + "§f. Результат раунда: §a" + roundWinner
+                    + "§f. Общий счёт: §b" + BattleScoreManager.score(state.session().firstId())
+                    + " §f: §c" + BattleScoreManager.score(state.session().secondId())
+                    + "§f. Для следующего раунда запусти /freestyle battle round start.");
             }
         }
     }
@@ -97,10 +107,17 @@ public final class BattleRoundManager {
         if (server != null) server.getPlayerManager().broadcast(Text.literal(message), false);
     }
 
+    /** Remove timer state when the underlying duel ends. */
+    public static void clear(BattleManager.BattleSession session) {
+        if (session != null) ACTIVE.remove(session.firstId());
+    }
+
     private record RoundState(BattleManager.BattleSession session, String theme,
-                              int seconds, int turn, int ticksRemaining) {
+                              int seconds, int turn, int ticksRemaining,
+                              int firstScoreBefore, int secondScoreBefore) {
         RoundState withTicks(int ticks) {
-            return new RoundState(session, theme, seconds, turn, ticks);
+            return new RoundState(session, theme, seconds, turn, ticks,
+                firstScoreBefore, secondScoreBefore);
         }
     }
 }
