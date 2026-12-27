@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
@@ -90,6 +91,57 @@ public final class FreestyleClient implements ClientModInitializer {
                 }))
                 .executes(context -> {
                     context.getSource().sendFeedback(Text.literal("§7Использование: /freestylemic start|stop|status"));
+                    return 1;
+                }))
+        );
+
+
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+            dispatcher.register(ClientCommandManager.literal("freestylevoice")
+                .then(ClientCommandManager.literal("status").executes(context -> {
+                    context.getSource().sendFeedback(Text.literal("§7" + VoskVoiceService.status()));
+                    return 1;
+                }))
+                .then(ClientCommandManager.literal("model")
+                    .then(ClientCommandManager.argument("language", StringArgumentType.word())
+                        .suggests((context, builder) -> {
+                            builder.suggest("ru");
+                            builder.suggest("en");
+                            return builder.buildFuture();
+                        })
+                        .executes(context -> {
+                            String language = StringArgumentType.getString(context, "language");
+                            MinecraftClient client = MinecraftClient.getInstance();
+                            context.getSource().sendFeedback(Text.literal("§eЗагружаю/проверяю Vosk-модель " + language + "…"));
+                            VoskVoiceService.loadModel(client.runDirectory.toPath(), language)
+                                .whenComplete((message, error) -> client.execute(() -> {
+                                    if (client.player != null) client.player.sendMessage(Text.literal(
+                                        error == null ? "§a" + message : "§c" + rootMessage(error)
+                                    ), false);
+                                }));
+                            return 1;
+                        })))
+                .then(ClientCommandManager.literal("recognize")
+                    .then(ClientCommandManager.argument("language", StringArgumentType.word())
+                        .suggests((context, builder) -> {
+                            builder.suggest("ru");
+                            builder.suggest("en");
+                            return builder.buildFuture();
+                        })
+                        .executes(context -> {
+                            String language = StringArgumentType.getString(context, "language");
+                            MinecraftClient client = MinecraftClient.getInstance();
+                            context.getSource().sendFeedback(Text.literal("§eРаспознаю последнюю WAV-запись…"));
+                            VoskVoiceService.recognizeLatest(client.runDirectory.toPath(), language)
+                                .whenComplete((message, error) -> client.execute(() -> {
+                                    if (client.player != null) client.player.sendMessage(Text.literal(
+                                        error == null ? "§a" + message : "§c" + rootMessage(error)
+                                    ), false);
+                                }));
+                            return 1;
+                        })))
+                .executes(context -> {
+                    context.getSource().sendFeedback(Text.literal("§7Использование: /freestylevoice model ru|en, recognize ru|en, status"));
                     return 1;
                 }))
         );
