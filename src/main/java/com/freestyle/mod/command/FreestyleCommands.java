@@ -3,6 +3,7 @@ package com.freestyle.mod.command;
 import com.freestyle.mod.battle.BattleManager;
 import com.freestyle.mod.battle.BattleManager.BattleSession;
 import com.freestyle.mod.config.FreestyleConfig;
+import com.freestyle.mod.judge.GeminiAiJudge;
 import com.mojang.brigadier.CommandDispatcher;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.command.argument.EntityArgumentType;
@@ -26,6 +27,28 @@ public final class FreestyleCommands {
 
     private static void registerCommands(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(literal("freestyle")
+            .then(literal("ai")
+                .requires(source -> source.hasPermissionLevel(2))
+                .then(literal("test").executes(context -> {
+                    ServerCommandSource source = context.getSource();
+                    if (FreestyleConfig.geminiApiKey.isBlank()) {
+                        source.sendFeedback(() -> Text.literal("Gemini API key не задан. Укажи geminiApiKey в config/freestyle.properties."), false);
+                        return 0;
+                    }
+                    source.sendFeedback(() -> Text.literal("Проверяю подключение к Gemini AI..."), false);
+                    GeminiAiJudge.testConnection().whenComplete((answer, error) ->
+                        source.getServer().execute(() -> {
+                            if (error == null) {
+                                source.sendFeedback(() -> Text.literal("Gemini доступен (" + answer.model()
+                                    + "): " + answer.text()), false);
+                            } else {
+                                Throwable cause = error.getCause() != null ? error.getCause() : error;
+                                source.sendFeedback(() -> Text.literal("Gemini test failed: "
+                                    + cause.getClass().getSimpleName() + ": " + cause.getMessage()), false);
+                            }
+                        }));
+                    return 1;
+                })))
             .then(literal("status").executes(context -> {
                 ServerCommandSource source = context.getSource();
                 ServerPlayerEntity player = source.getPlayerOrThrow();
