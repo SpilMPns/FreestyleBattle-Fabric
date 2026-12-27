@@ -16,12 +16,14 @@ public final class BeatTrackPlayer {
 
     private BeatTrackPlayer() {}
 
-    public static void start(String beatId) {
+    public static void start(String beatId, long startAtMillis) {
         if (BeatCatalog.byId(beatId) == null) return;
         stop();
         activeBeat = beatId.toLowerCase(java.util.Locale.ROOT);
-        // Give both participants a short common lead-in after receiving the server packet.
-        scheduledStartNanos = System.nanoTime() + 350_000_000L;
+        // Both clients target the same server-selected wall-clock instant instead of
+        // starting a fresh relative delay when each packet happens to arrive.
+        long delayMillis = Math.max(0L, startAtMillis - System.currentTimeMillis());
+        scheduledStartNanos = System.nanoTime() + delayMillis * 1_000_000L;
         startPending = true;
     }
 
