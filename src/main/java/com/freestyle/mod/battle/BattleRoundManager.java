@@ -6,6 +6,7 @@ import net.minecraft.text.Text;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import com.freestyle.mod.client.BeatCatalog;
+import com.freestyle.mod.network.BeatNetwork;
 
 import java.util.Map;
 import java.util.UUID;
@@ -57,6 +58,7 @@ public final class BattleRoundManager {
             musicEnabled ? beat.id() : "OFF", musicEnabled ? beat.bpm() : 0.0,
             musicEnabled ? 1 : 0, 0);
         ACTIVE.put(key, state);
+        sendBeatPlayback(moderator.getServer(), session, musicEnabled ? beat.id() : null);
         announce(moderator.getServer(), "§6[Раунд] §fТема: §e" + cleanTheme
             + "§f. Выступает §b" + session.firstName() + "§f — " + seconds + " сек. Бит §d"
             + (musicEnabled ? beat.id() + "§f (" + String.format(java.util.Locale.ROOT, "%.1f", beat.bpm())
@@ -117,6 +119,7 @@ public final class BattleRoundManager {
             moderator.sendMessage(Text.literal("Активного раунда нет."), false);
             return false;
         }
+        sendBeatPlayback(moderator.getServer(), removed.session(), null);
         announce(moderator.getServer(), "§6[Раунд] §fРаунд остановлен модератором.");
         return true;
     }
@@ -189,6 +192,7 @@ public final class BattleRoundManager {
                         + state.session().secondName() + "§f — " + state.seconds() + " сек. Тема: §e" + state.theme());
                 }
             } else if (ACTIVE.remove(entry.getKey(), state)) {
+                sendBeatPlayback(server, state.session(), null);
                 int firstDelta = BattleScoreManager.score(state.session().firstId()) - state.firstScoreBefore();
                 int secondDelta = BattleScoreManager.score(state.session().secondId()) - state.secondScoreBefore();
                 String roundWinner = firstDelta > secondDelta ? state.session().firstName()
@@ -217,6 +221,19 @@ public final class BattleRoundManager {
             : "Музыка выключена";
         return "Тема: " + state.theme() + "; выступает: " + performer + "; осталось: "
             + secondsLeft + " сек.; " + music + ".";
+    }
+
+    private static void sendBeatPlayback(MinecraftServer server, BattleManager.BattleSession session, String beatId) {
+        if (server == null || session == null) return;
+        ServerPlayerEntity first = server.getPlayerManager().getPlayer(session.firstId());
+        ServerPlayerEntity second = server.getPlayerManager().getPlayer(session.secondId());
+        if (beatId == null) {
+            BeatNetwork.stop(first);
+            BeatNetwork.stop(second);
+        } else {
+            BeatNetwork.start(first, beatId);
+            BeatNetwork.start(second, beatId);
+        }
     }
 
     private static void playSynchronizedClick(MinecraftServer server, RoundState state) {
@@ -260,8 +277,9 @@ public final class BattleRoundManager {
     }
 
     /** Remove timer state when the underlying duel ends. */
-    public static void clear(BattleManager.BattleSession session) {
+    public static void clear(BattleManager.BattleSession session, MinecraftServer server) {
         if (session != null) {
+            sendBeatPlayback(server, session, null);
             ACTIVE.remove(session.firstId());
             SERIES.remove(session.firstId());
             MUSIC.remove(session.firstId());
