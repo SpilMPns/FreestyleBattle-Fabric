@@ -7,5 +7,6 @@
   "message.freestyle.hud.enabled": "HUD FreestyleBattle включён",
   "message.freestyle.hud.disabled": "HUD FreestyleBattle выключен",
   "hud.freestyle.commands": "Команды:",
-  "hud.freestyle.toggle_hint": "Нажми B, чтобы скрыть/показать"
+  "hud.freestyle.toggle_hint": "Нажми B, чтобы скрыть/показать",
+  "key.freestyle.toggle_beat": "Включить/выключить метроном"
 }
