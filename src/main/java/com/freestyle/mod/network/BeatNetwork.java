@@ -1,0 +1,26 @@
+package com.freestyle.mod.network;
+
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+/** Registers and sends battle music synchronization packets. */
+public final class BeatNetwork {
+    private BeatNetwork() {}
+
+    public static void register() {
+        PayloadTypeRegistry.playS2C().register(BeatPlaybackPayload.ID, BeatPlaybackPayload.CODEC);
+    }
+
+    public static void start(ServerPlayerEntity player, String beatId) {
+        if (player != null && ServerPlayNetworking.canSend(player, BeatPlaybackPayload.ID)) {
+            ServerPlayNetworking.send(player, new BeatPlaybackPayload("start", beatId));
+        }
+    }
+
+    public static void stop(ServerPlayerEntity player) {
+        if (player != null && ServerPlayNetworking.canSend(player, BeatPlaybackPayload.ID)) {
+            ServerPlayNetworking.send(player, new BeatPlaybackPayload("stop", ""));
+        }
+    }
+}
