@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import com.freestyle.mod.network.BeatPlaybackPayload;
 import net.minecraft.client.option.KeyBinding;
@@ -18,11 +17,9 @@ import org.lwjgl.glfw.GLFW;
 
 /** Client-side controls and lightweight battle HUD. */
 public final class FreestyleClient implements ClientModInitializer {
-    private static KeyBinding toggleHud;
     private static KeyBinding toggleBeat;
     private static KeyBinding toggleMic;
     private static KeyBinding openMusic;
-    private static boolean hudVisible = true;
 
     private static String rootMessage(Throwable error) {
         Throwable cause = error;
@@ -37,13 +34,6 @@ public final class FreestyleClient implements ClientModInitializer {
             if (payload.action().equals("start")) BeatTrackPlayer.start(payload.beatId(), payload.startAtMillis());
             else if (payload.action().equals("stop")) BeatTrackPlayer.stop();
         });
-        toggleHud = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.freestyle.toggle_hud",
-            InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_B,
-            "category.freestyle.controls"
-        ));
-
         toggleBeat = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.freestyle.toggle_beat",
             InputUtil.Type.KEYSYM,
@@ -216,41 +206,7 @@ public final class FreestyleClient implements ClientModInitializer {
                     ), true);
                 }
             }
-            while (toggleHud.wasPressed()) {
-                hudVisible = !hudVisible;
-                if (client.player != null) {
-                    client.player.sendMessage(Text.translatable(
-                        hudVisible ? "message.freestyle.hud.enabled" : "message.freestyle.hud.disabled"
-                    ), true);
-                }
-            }
         });
 
-        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
-            MinecraftClient client = MinecraftClient.getInstance();
-            if (!hudVisible || client.player == null || client.options.hudHidden) return;
-
-            int x = 8;
-            int y = 8;
-            drawContext.fill(x - 3, y - 3, x + 230, y + 80, 0x90000000);
-            drawContext.drawTextWithShadow(client.textRenderer,
-                Text.literal("§6FreestyleBattle"), x, y, 0xFFFFFF);
-            drawContext.drawTextWithShadow(client.textRenderer,
-                Text.translatable("hud.freestyle.commands"), x, y + 13, 0xE0E0E0);
-            drawContext.drawTextWithShadow(client.textRenderer,
-                Text.literal("/freestyle status"), x, y + 26, 0xFFFFFF);
-            drawContext.drawTextWithShadow(client.textRenderer,
-                Text.literal("/freestyle battle start <ник>"), x, y + 38, 0xFFFFFF);
-            drawContext.drawTextWithShadow(client.textRenderer,
-                Text.translatable("hud.freestyle.toggle_hint"), x, y + 51, 0xAAAAAA);
-            drawContext.drawTextWithShadow(client.textRenderer,
-                Text.literal(MicRecorder.status()), x, y + 64, MicRecorder.isRecording() ? 0xFF5555 : 0xAAAAAA);
-            if (BeatPlayer.isPlaying() && BeatPlayer.current() != null) {
-                BeatCatalog.Beat beat = BeatPlayer.current();
-                drawContext.drawTextWithShadow(client.textRenderer,
-                    Text.literal("♪ " + beat.id() + " · " + String.format(java.util.Locale.ROOT, "%.1f", beat.bpm()) + " BPM"),
-                    x + 120, y, 0x55FFAA);
-            }
-        });
     }
 }
