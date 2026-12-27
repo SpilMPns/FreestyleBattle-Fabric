@@ -89,6 +89,11 @@ public final class FreestyleCommands {
                             .executes(context -> WordRoundManager.setTarget(
                                 EntityArgumentType.getPlayer(context, "player"),
                                 com.mojang.brigadier.arguments.StringArgumentType.getString(context, "words")) ? 1 : 0))))
+                .then(literal("ai-judge").requires(source -> source.hasPermissionLevel(2))
+                    .then(argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                        .executes(context -> BattleScoreManager.judgeTranscript(
+                            context.getSource().getPlayerOrThrow(),
+                            com.mojang.brigadier.arguments.StringArgumentType.getString(context, "text")) ? 1 : 0)))
                 .then(literal("transcript")
                     .then(argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                         .executes(context -> BattleScoreManager.submitTranscript(
