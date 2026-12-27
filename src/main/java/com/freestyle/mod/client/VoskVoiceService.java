@@ -40,11 +40,17 @@ public final class VoskVoiceService {
     });
     private static final Map<String, Model> LOADED = new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile String status = "Vosk не загружен";
+    private static volatile String lastTranscript = "";
 
     private VoskVoiceService() {}
 
     public static String status() {
         return status;
+    }
+
+    /** Latest local transcript; it is never sent anywhere unless the player explicitly submits it. */
+    public static String lastTranscript() {
+        return lastTranscript;
     }
 
     public static CompletableFuture<String> loadModel(Path gameDirectory, String language) {
@@ -115,6 +121,7 @@ public final class VoskVoiceService {
                 }
                 status = "Распознавание " + wav.getFileName() + "…";
                 String transcript = transcribe(model, wav);
+                lastTranscript = transcript;
                 status = transcript.isBlank() ? "Речь не распознана." : "Распознано: " + transcript;
                 return status;
             } catch (Exception error) {
