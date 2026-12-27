@@ -170,7 +170,7 @@ public final class BattleRoundManager {
             }
             if (remaining > 0) {
                 ACTIVE.replace(entry.getKey(), state, state.withClock(remaining, beatCountdown,
-                    state.beatIndex() + (state.beatTicksRemaining() <= 1 ? 1 : 0)));
+                    state.beatIndex() + (state.bpm() > 0.0 && state.beatTicksRemaining() <= 1 ? 1 : 0)));
                 continue;
             }
             if (state.turn() == 0) {
