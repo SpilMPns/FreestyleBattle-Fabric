@@ -1,6 +1,7 @@
 package com.freestyle.mod.command;
 
 import com.freestyle.mod.battle.BattleManager;
+import com.freestyle.mod.battle.MobChallengeManager;
 import com.freestyle.mod.battle.BattleRoundManager;
 import com.freestyle.mod.battle.BattleManager.BattleSession;
 import com.freestyle.mod.config.FreestyleConfig;
@@ -69,6 +70,14 @@ public final class FreestyleCommands {
                 }
                 return 1;
             }))
+            .then(literal("mob")
+                .then(literal("status").executes(context -> {
+                    ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                    context.getSource().sendFeedback(() -> Text.literal(MobChallengeManager.status(player)), false);
+                    return 1;
+                }))
+                .then(literal("stop").executes(context ->
+                    MobChallengeManager.stop(context.getSource().getPlayerOrThrow()) ? 1 : 0)))
             .then(literal("battle")
                 .then(literal("start")
                     .then(argument("opponent", EntityArgumentType.player())
