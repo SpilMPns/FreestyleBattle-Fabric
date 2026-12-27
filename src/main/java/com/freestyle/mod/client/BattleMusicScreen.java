@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 public final class BattleMusicScreen extends Screen {
     private int tier = 1;
     private int beatIndex = 0;
-    private String mode = "random";
+    private String mode = "не изменён";
     private static final java.util.List<BeatCatalog.Beat> BEATS = BeatCatalog.all();
 
     public BattleMusicScreen() {
@@ -18,6 +18,7 @@ public final class BattleMusicScreen extends Screen {
 
     @Override
     protected void init() {
+        send("freestyle battle music status");
         int left = this.width / 2 - 150;
         int top = this.height / 2 - 92;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Случайный режим"), b -> setMode("random"))
@@ -29,7 +30,6 @@ public final class BattleMusicScreen extends Screen {
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Уровень −"), b -> {
             tier = tier <= 1 ? 5 : tier - 1;
-            mode = "random";
             send("freestyle battle music tier " + tier);
         }).dimensions(left, top + 32, 96, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Уровень +"), b -> {
@@ -80,13 +80,13 @@ public final class BattleMusicScreen extends Screen {
         BeatCatalog.Beat beat = BEATS.get(beatIndex);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, center, top, 0xFFFFFF);
         context.drawCenteredTextWithShadow(this.textRenderer,
-            Text.literal("Режим: " + mode + "  |  Уровень: " + tier), center, top + 18, 0xDDDDDD);
+            Text.literal("Последнее действие: " + mode + "  |  Уровень для выбора: " + tier), center, top + 18, 0xDDDDDD);
         context.drawCenteredTextWithShadow(this.textRenderer,
-            Text.literal("Выбранный бит: " + beat.id() + " · "
+            Text.literal("Бит на экране: " + beat.id() + " · "
                 + String.format(java.util.Locale.ROOT, "%.1f", beat.bpm()) + " BPM · tier " + beat.tier()),
             center, top + 42, 0x55FFAA);
         context.drawCenteredTextWithShadow(this.textRenderer,
-            Text.literal("Настройки применяются к следующему раунду. Нужны права оператора."),
+            Text.literal("Открой /freestyle battle music status в чате для серверных настроек."),
             center, top + 132, 0xAAAAAA);
     }
 
