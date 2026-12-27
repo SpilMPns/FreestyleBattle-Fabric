@@ -3,6 +3,9 @@ package com.freestyle.mod.battle;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import com.freestyle.mod.client.BeatCatalog;
 
 import java.util.Map;
 import java.util.UUID;
@@ -36,11 +39,15 @@ public final class BattleRoundManager {
             moderator.sendMessage(Text.literal("Раунд уже идёт. Сначала заверши его."), false);
             return false;
         }
+        BeatCatalog.Beat beat = BeatCatalog.randomForTier(1 + java.util.concurrent.ThreadLocalRandom.current().nextInt(5), "");
         RoundState state = new RoundState(session, cleanTheme, seconds, 0, seconds * TICKS_PER_SECOND,
-            BattleScoreManager.score(session.firstId()), BattleScoreManager.score(session.secondId()));
+            BattleScoreManager.score(session.firstId()), BattleScoreManager.score(session.secondId()),
+            beat.id(), beat.bpm(), 0, 0);
         ACTIVE.put(key, state);
         announce(moderator.getServer(), "§6[Раунд] §fТема: §e" + cleanTheme
-            + "§f. Выступает §b" + session.firstName() + "§f — " + seconds + " сек.");
+            + "§f. Выступает §b" + session.firstName() + "§f — " + seconds + " сек. Бит §d"
+            + beat.id() + "§f (" + String.format(java.util.Locale.ROOT, "%.1f", beat.bpm())
+            + " BPM), метроном синхронизирован для участников.");
         return true;
     }
 
@@ -109,13 +116,20 @@ public final class BattleRoundManager {
                 continue;
             }
             int remaining = state.ticksRemaining() - 1;
+            int beatCountdown = state.beatTicksRemaining() - 1;
+            if (beatCountdown <= 0) {
+                playSynchronizedClick(server, state);
+                beatCountdown = Math.max(1, (int) Math.round(1200.0 / state.bpm()));
+            }
             if (remaining > 0) {
-                ACTIVE.replace(entry.getKey(), state, state.withTicks(remaining));
+                ACTIVE.replace(entry.getKey(), state, state.withClock(remaining, beatCountdown,
+                    state.beatIndex() + (state.beatTicksRemaining() <= 1 ? 1 : 0)));
                 continue;
             }
             if (state.turn() == 0) {
                 RoundState next = new RoundState(state.session(), state.theme(), state.seconds(),
-                    1, state.seconds() * TICKS_PER_SECOND, state.firstScoreBefore(), state.secondScoreBefore());
+                    1, state.seconds() * TICKS_PER_SECOND, state.firstScoreBefore(), state.secondScoreBefore(),
+                    state.beatId(), state.bpm(), Math.max(1, (int) Math.round(1200.0 / state.bpm())), 0);
                 if (ACTIVE.replace(entry.getKey(), state, next)) {
                     announce(server, "§6[Раунд] §fВремя! Теперь выступает §c"
                         + state.session().secondName() + "§f — " + state.seconds() + " сек. Тема: §e" + state.theme());
@@ -145,6 +159,20 @@ public final class BattleRoundManager {
         String performer = state.turn() == 0 ? session.firstName() : session.secondName();
         int secondsLeft = (state.ticksRemaining() + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND;
         return "Тема: " + state.theme() + "; выступает: " + performer + "; осталось: " + secondsLeft + " сек.";
+    }
+
+    private static void playSynchronizedClick(MinecraftServer server, RoundState state) {
+        float pitch = state.beatIndex() % 4 == 0 ? 1.35F : 1.0F;
+        ServerPlayerEntity first = server.getPlayerManager().getPlayer(state.session().firstId());
+        ServerPlayerEntity second = server.getPlayerManager().getPlayer(state.session().secondId());
+        if (first != null) {
+            first.getServerWorld().playSound(null, first.getX(), first.getY(), first.getZ(),
+                SoundEvents.BLOCK_NOTE_BLOCK_HAT, SoundCategory.PLAYERS, 0.8F, pitch);
+        }
+        if (second != null && (first == null || !second.getUuid().equals(first.getUuid()))) {
+            second.getServerWorld().playSound(null, second.getX(), second.getY(), second.getZ(),
+                SoundEvents.BLOCK_NOTE_BLOCK_HAT, SoundCategory.PLAYERS, 0.8F, pitch);
+        }
     }
 
     private static void updateSeries(MinecraftServer server, BattleManager.BattleSession session,
@@ -186,10 +214,11 @@ public final class BattleRoundManager {
 
     private record RoundState(BattleManager.BattleSession session, String theme,
                               int seconds, int turn, int ticksRemaining,
-                              int firstScoreBefore, int secondScoreBefore) {
-        RoundState withTicks(int ticks) {
+                              int firstScoreBefore, int secondScoreBefore,
+                              String beatId, double bpm, int beatTicksRemaining, long beatIndex) {
+        RoundState withClock(int ticks, int beatTicks, long nextBeatIndex) {
             return new RoundState(session, theme, seconds, turn, ticks,
-                firstScoreBefore, secondScoreBefore);
+                firstScoreBefore, secondScoreBefore, beatId, bpm, beatTicks, nextBeatIndex);
         }
     }
 }
