@@ -121,22 +121,25 @@ public final class BattleRoundManager {
             player.sendMessage(Text.literal("Сначала начни баттл."), false);
             return false;
         }
-        if (!mode.equals("random") && !mode.equals("fixed") && !mode.equals("off")) {
+        MusicSettings current = MUSIC.getOrDefault(session.firstId(), MusicSettings.DEFAULT);
+        String selectedMode = mode == null ? current.mode() : mode;
+        int selectedTier = tier < 1 ? current.tier() : tier;
+        String cleanId = beatId == null ? current.beatId() : beatId.toLowerCase(java.util.Locale.ROOT);
+        if (!selectedMode.equals("random") && !selectedMode.equals("fixed") && !selectedMode.equals("off")) {
             player.sendMessage(Text.literal("Режим: random, fixed или off."), false);
             return false;
         }
-        if (tier < 1 || tier > 5) {
+        if (selectedTier < 1 || selectedTier > 5) {
             player.sendMessage(Text.literal("Уровень бита должен быть от 1 до 5."), false);
             return false;
         }
-        String cleanId = beatId == null ? "01" : beatId.toLowerCase(java.util.Locale.ROOT);
         BeatCatalog.Beat selected = BeatCatalog.byId(cleanId);
         if (selected == null) {
             player.sendMessage(Text.literal("Неизвестный бит. Используй ID от 01 до 50 и варианты с b."), false);
             return false;
         }
-        MUSIC.put(session.firstId(), new MusicSettings(mode, tier, cleanId));
-        player.sendMessage(Text.literal("Музыка баттла: режим " + mode + ", уровень " + tier
+        MUSIC.put(session.firstId(), new MusicSettings(selectedMode, selectedTier, cleanId));
+        player.sendMessage(Text.literal("Музыка баттла: режим " + selectedMode + ", уровень " + selectedTier
             + ", бит " + cleanId + ". Настройка применится к следующему раунду."), false);
         return true;
     }
