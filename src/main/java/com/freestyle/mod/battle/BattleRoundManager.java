@@ -3,8 +3,6 @@ package com.freestyle.mod.battle;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import com.freestyle.mod.client.BeatCatalog;
 import com.freestyle.mod.network.BeatNetwork;
 
@@ -173,7 +171,6 @@ public final class BattleRoundManager {
             if (state.bpm() > 0.0) {
                 beatCountdown--;
                 if (beatCountdown <= 0) {
-                    playSynchronizedClick(server, state);
                     beatCountdown = Math.max(1, (int) Math.round(1200.0 / state.bpm()));
                 }
             }
@@ -233,20 +230,6 @@ public final class BattleRoundManager {
         } else {
             BeatNetwork.start(first, beatId);
             BeatNetwork.start(second, beatId);
-        }
-    }
-
-    private static void playSynchronizedClick(MinecraftServer server, RoundState state) {
-        float pitch = state.beatIndex() % 4 == 0 ? 1.35F : 1.0F;
-        ServerPlayerEntity first = server.getPlayerManager().getPlayer(state.session().firstId());
-        ServerPlayerEntity second = server.getPlayerManager().getPlayer(state.session().secondId());
-        if (first != null) {
-            first.getServerWorld().playSound(null, first.getX(), first.getY(), first.getZ(),
-                SoundEvents.BLOCK_NOTE_BLOCK_HAT, SoundCategory.PLAYERS, 0.8F, pitch);
-        }
-        if (second != null && (first == null || !second.getUuid().equals(first.getUuid()))) {
-            second.getServerWorld().playSound(null, second.getX(), second.getY(), second.getZ(),
-                SoundEvents.BLOCK_NOTE_BLOCK_HAT, SoundCategory.PLAYERS, 0.8F, pitch);
         }
     }
 
