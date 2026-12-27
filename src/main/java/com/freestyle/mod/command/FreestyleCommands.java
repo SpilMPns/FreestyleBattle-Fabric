@@ -1,0 +1,60 @@
+package com.freestyle.mod.command;
+
+import com.freestyle.mod.battle.BattleManager;
+import com.freestyle.mod.battle.BattleManager.BattleSession;
+import com.freestyle.mod.config.FreestyleConfig;
+import com.mojang.brigadier.CommandDispatcher;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+
+import static net.minecraft.server.command.CommandManager.argument;
+import static net.minecraft.server.command.CommandManager.literal;
+
+/** Commands for diagnostics and the first playable server-side battle flow. */
+public final class FreestyleCommands {
+    private FreestyleCommands() {}
+
+    public static void register() {
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+            registerCommands(dispatcher));
+    }
+
+    private static void registerCommands(CommandDispatcher<ServerCommandSource> dispatcher) {
+        dispatcher.register(literal("freestyle")
+            .then(literal("status").executes(context -> {
+                ServerCommandSource source = context.getSource();
+                ServerPlayerEntity player = source.getPlayerOrThrow();
+                BattleSession session = BattleManager.get(player);
+                source.sendFeedback(() -> Text.literal("FreestyleBattle Fabric активен."), false);
+                source.sendFeedback(() -> Text.literal("peacefulCombat=" + FreestyleConfig.peacefulCombat
+                    + ", autoChallenge=" + FreestyleConfig.autoChallenge
+                    + ", loyalty=" + FreestyleConfig.loyaltyEnabled), false);
+                if (session == null) {
+                    source.sendFeedback(() -> Text.literal("Сейчас ты не участвуешь в баттле."), false);
+                } else {
+                    source.sendFeedback(() -> Text.literal("Текущий баттл: " + session.firstName()
+                        + " против " + session.secondName()), false);
+                }
+                return 1;
+            }))
+            .then(literal("battle")
+                .then(literal("start")
+                    .then(argument("opponent", EntityArgumentType.player())
+                        .executes(context -> {
+                            ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                            ServerPlayerEntity opponent = EntityArgumentType.getPlayer(context, "opponent");
+                            return BattleManager.start(player, opponent) ? 1 : 0;
+                        })))
+                .then(literal("stop").executes(context ->
+                    BattleManager.end(context.getSource().getPlayerOrThrow()) ? 1 : 0)))
+            .then(literal("reload").requires(source -> source.hasPermissionLevel(2)).executes(context -> {
+                FreestyleConfig.load();
+                context.getSource().sendFeedback(() -> Text.literal("FreestyleBattle config reloaded."), true);
+                return 1;
+            }))
+        );
+    }
+}
