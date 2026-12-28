@@ -19,6 +19,8 @@ public final class MobBattleScreen extends Screen {
     private boolean awaitingPlayer;
     private boolean judging;
     private String feedback = "";
+    private boolean finished;
+    private int finishedTicks;
     private TextFieldWidget answer;
 
     public MobBattleScreen() {
@@ -27,6 +29,7 @@ public final class MobBattleScreen extends Screen {
 
     public void apply(String json) {
         JsonObject data = JsonParser.parseString(json).getAsJsonObject();
+        finished = data.has("action") && "finish".equals(data.get("action").getAsString());
         opponent = string(data, "opponent", opponent);
         verse = string(data, "verse", verse);
         round = number(data, "round", round);
@@ -105,7 +108,7 @@ public final class MobBattleScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        if (answer != null) answer.setEditable(awaitingPlayer && !judging);
+        if (answer != null) answer.setEditable(awaitingPlayer && !judging && !finished);\n        if (finished && ++finishedTicks >= 100 && this.client != null) this.client.setScreen(null);
     }
 
     @Override
