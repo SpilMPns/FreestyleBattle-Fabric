@@ -78,7 +78,8 @@ public final class MobBattleScreen extends Screen {
         if (!awaitingPlayer || judging || answer == null || this.client == null || this.client.player == null) return;
         String text = answer.getText().replaceAll("[\\r\\n]+", " ").replaceAll("\\p{Cntrl}", " ").trim();
         if (text.isEmpty()) return;
-        this.client.player.networkHandler.sendChatCommand(("pvp".equals(battleType)\n            ? "freestyle battle transcript " : "freestyle mob submit ") + text);
+        this.client.player.networkHandler.sendChatCommand(("pvp".equals(battleType)
+            ? "freestyle battle transcript " : "freestyle mob submit ") + text);
         awaitingPlayer = false;
         judging = true;
         answer.setEditable(false);
@@ -119,7 +120,8 @@ public final class MobBattleScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        if (answer != null) answer.setEditable(awaitingPlayer && !judging && !finished);\n        if (finished && ++finishedTicks >= 100 && this.client != null) this.client.setScreen(null);
+        if (answer != null) answer.setEditable(awaitingPlayer && !judging && !finished);
+        if (finished && ++finishedTicks >= 100 && this.client != null) this.client.setScreen(null);
     }
 
     @Override
