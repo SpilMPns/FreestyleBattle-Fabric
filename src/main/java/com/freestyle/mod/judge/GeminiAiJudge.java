@@ -45,6 +45,29 @@ public final class GeminiAiJudge {
     }
 
 
+    /** Generates a short, non-abusive fictional mob verse for a Minecraft battle. */
+    public static CompletableFuture<String> generateMobVerse(String mobName, String playerName, int round) {
+        String prompt = """
+            Напиши короткий игровой рэп-куплет от лица фантастического моба Minecraft.
+            Имя моба: %s. Соперник: %s. Номер раунда: %d из 3.
+            4 строки, русский язык, понятные рифмы, игровая атмосфера и лёгкий юмор.
+            Без мата, угроз, травли, дискриминации и комментариев о внешности.
+            Не выдавай себя за реального человека. Верни только куплет без пояснений.
+            """.formatted(safe(mobName), safe(playerName), round);
+        JsonObject part = new JsonObject();
+        part.addProperty("text", prompt);
+        JsonArray parts = new JsonArray();
+        parts.add(part);
+        JsonObject content = new JsonObject();
+        content.addProperty("role", "user");
+        content.add("parts", parts);
+        JsonArray contents = new JsonArray();
+        contents.add(content);
+        JsonObject body = new JsonObject();
+        body.add("contents", contents);
+        return send(body).thenApply(GeminiAiJudge::extractText);
+    }
+
     /** Evaluates a transcript only; no audio is included in this request. */
     public static CompletableFuture<Verdict> judgeTranscript(
         String transcript, String language, String performer, String opponent, String roundBrief
