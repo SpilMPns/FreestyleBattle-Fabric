@@ -62,10 +62,6 @@ public final class BattleRoundManager {
         ACTIVE.put(key, state);
         sendBeatPlayback(moderator.getServer(), session, musicEnabled ? beat.id() : null);
         sendUi(moderator.getServer(), state);
-        announce(moderator.getServer(), "§6[Раунд] §fТема: §e" + cleanTheme
-            + "§f. Выступает §b" + session.firstName() + "§f — " + seconds + " сек. Бит §d"
-            + (musicEnabled ? beat.id() + "§f (" + String.format(java.util.Locale.ROOT, "%.1f", beat.bpm())
-                + " BPM), метроном синхронизирован для участников." : "музыка отключена для этого раунда."));
         return true;
     }
 
@@ -214,12 +210,9 @@ public final class BattleRoundManager {
                     state.bpm() > 0.0 ? 1 : 0, 0);
                 if (ACTIVE.replace(entry.getKey(), state, next)) {
                     sendUi(server, next);
-                    announce(server, "§6[Раунд] §fВремя! Теперь выступает §c"
-                        + state.session().secondName() + "§f — " + state.seconds() + " сек. Тема: §e" + state.theme());
                 }
             } else if (ACTIVE.remove(entry.getKey(), state)) {
                 sendBeatPlayback(server, state.session(), null);
-                closeUi(server, state.session());
                 int firstDelta = BattleScoreManager.score(state.session().firstId()) - state.firstScoreBefore();
                 int secondDelta = BattleScoreManager.score(state.session().secondId()) - state.secondScoreBefore();
                 String roundWinner = firstDelta > secondDelta ? state.session().firstName()
@@ -230,14 +223,7 @@ public final class BattleRoundManager {
                         state.session(), state.theme(), state.seconds(), SERIES_BREAK_TICKS));
                     announce(server, "§6[Серия] §fСледующий раунд начнётся автоматически через 5 секунд.");
                 }
-                announce(server, "§6[Раунд завершён] §fТема: §e" + state.theme()
-                    + "§f. Баллы за раунд: §b" + state.session().firstName() + " +" + firstDelta
-                    + " §f: §c" + state.session().secondName() + " +" + secondDelta
-                    + "§f. Результат раунда: §a" + roundWinner
-                    + "§f. Общий счёт: §b" + BattleScoreManager.score(state.session().firstId())
-                    + " §f: §c" + BattleScoreManager.score(state.session().secondId())
-                    + "§f. Для следующего раунда запусти /freestyle battle round start.");
-            }
+                finishUi(server, state.session(), state.theme(), roundWinner,\n                    BattleScoreManager.score(state.session().firstId()), BattleScoreManager.score(state.session().secondId()));\n            }
         }
     }
 
@@ -272,6 +258,16 @@ public final class BattleRoundManager {
             BattleUiNetwork.sendPvp(second, state.theme(), performer, session.secondName(),
                 session.firstName(), state.turn(), secondScore, firstScore, secondsLeft, state.turn() == 1);
         }
+    }
+
+    private static void finishUi(MinecraftServer server, BattleManager.BattleSession session,
+                                 String theme, String winner, int firstScore, int secondScore) {
+        if (server == null || session == null) return;
+        String result = "Результат раунда: " + winner + ". Итоговый счёт: " + firstScore + " : " + secondScore;
+        ServerPlayerEntity first = server.getPlayerManager().getPlayer(session.firstId());
+        ServerPlayerEntity second = server.getPlayerManager().getPlayer(session.secondId());
+        BattleUiNetwork.finishPvp(first, theme, session.secondName(), firstScore, secondScore, result);
+        BattleUiNetwork.finishPvp(second, theme, session.firstName(), secondScore, firstScore, result);
     }
 
     private static void closeUi(MinecraftServer server, BattleManager.BattleSession session) {
