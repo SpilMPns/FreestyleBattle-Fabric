@@ -98,7 +98,7 @@ public final class MobBattleScreen extends Screen {
         String state = judging ? "Судья оценивает ответ..." :
             awaitingPlayer ? "ТВОЙ ХОД — введи куплет ниже" : "Соперник готовит следующий ход...";
         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(state), this.width / 2, top + 148, 0xFFFFD36B);
-        if (!feedback.isBlank()) context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(feedback), this.width / 2, top + 234, 0xFFB8DFFF);
+        if (!feedback.isBlank()) context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(feedback), this.width / 2, top + 170, 0xFFB8DFFF);
         super.render(context, mouseX, mouseY, delta);
     }
 
