@@ -27,6 +27,11 @@ public final class BattleManager {
             return false;
         }
 
+        if (MobChallengeManager.isActive(first) || MobChallengeManager.isActive(second)) {
+            first.sendMessage(Text.literal("Сначала завершите активный баттл с мобом."), false);
+            return false;
+        }
+
         BattleSession session = new BattleSession(first.getUuid(), second.getUuid(),
             first.getGameProfile().getName(), second.getGameProfile().getName(), System.currentTimeMillis());
         BY_PLAYER.put(first.getUuid(), session);
