@@ -29,11 +29,7 @@ public final class BattleScoreManager {
         UUID opponentId = session.opponentOf(player.getUuid());
         int own = SCORES.getOrDefault(player.getUuid(), 0);
         int opponent = SCORES.getOrDefault(opponentId, 0);
-        MinecraftServer server = player.getServer();
-        if (server != null) {
-            server.getPlayerManager().broadcast(Text.literal("§6[Судья] §f" + player.getGameProfile().getName()
-                + " получил §e" + points + " §fбаллов за раунд. Счёт: §b" + own + " §f: §c" + opponent), false);
-        }
+
         return true;
     }
 
@@ -53,12 +49,7 @@ public final class BattleScoreManager {
         UUID opponentId = session.opponentOf(target.getUuid());
         int own = SCORES.getOrDefault(target.getUuid(), 0);
         int opponent = SCORES.getOrDefault(opponentId, 0);
-        MinecraftServer server = target.getServer();
-        if (server != null) {
-            server.getPlayerManager().broadcast(Text.literal("§6[Судья] §f"
-                + target.getGameProfile().getName() + " получил §e" + points
-                + " §fбаллов. Счёт: §b" + own + " §f: §c" + opponent), false);
-        }
+
         return true;
     }
 
@@ -84,11 +75,7 @@ public final class BattleScoreManager {
         int own = SCORES.getOrDefault(player.getUuid(), 0);
         int opponent = SCORES.getOrDefault(opponentId, 0);
         String matched = evaluation.matchedWords().isBlank() ? "нет" : evaluation.matchedWords();
-        MinecraftServer server = player.getServer();
-        if (server != null) server.getPlayerManager().broadcast(Text.literal(
-            "§6[FreestyleBattle] §f" + player.getGameProfile().getName() + " совпадения: §a"
-                + evaluation.matched() + "/" + evaluation.total() + " §7(" + matched + ") §f— начислено §e"
-                + evaluation.points() + " §fбаллов. Счёт: §b" + own + " §f: §c" + opponent), false);
+
         return true;
     }
 
