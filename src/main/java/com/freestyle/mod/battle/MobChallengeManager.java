@@ -2,6 +2,7 @@ package com.freestyle.mod.battle;
 
 import com.freestyle.mod.config.FreestyleConfig;
 import com.freestyle.mod.judge.GeminiAiJudge;
+import com.freestyle.mod.network.BattleUiNetwork;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -46,8 +47,6 @@ public final class MobChallengeManager {
         MobChallenge session = new MobChallenge(player.getUuid(), mob, player.getServer().getTicks());
         ACTIVE.put(player.getUuid(), session);
         mob.getLookControl().lookAt(player, 30.0F, 30.0F);
-        player.sendMessage(Text.literal("§6[FreestyleBattle] §fТы вызвал §e" + session.mobName
-            + " §fна трёхраундовый рэп-баттл!"), false);
         startMobTurn(player.getServer(), session);
         return true;
     }
@@ -57,7 +56,7 @@ public final class MobChallengeManager {
         if (player == null || ACTIVE.get(session.playerId) != session) return;
         session.awaitingPlayer = false;
         session.judging = false;
-        player.sendMessage(Text.literal("§6[Раунд " + session.round + "/" + TOTAL_ROUNDS + "] §fХод моба..."), false);
+        sendUi(player, session, "");
 
         String fallback = fallbackVerse(session.mobName, session.round);
         if (FreestyleConfig.geminiApiKey == null || FreestyleConfig.geminiApiKey.isBlank()) {
@@ -81,8 +80,7 @@ public final class MobChallengeManager {
         if (player == null || ACTIVE.get(session.playerId) != session) return;
         session.mobVerse = verse.length() > 700 ? verse.substring(0, 700) : verse;
         session.awaitingPlayer = true;
-        player.sendMessage(Text.literal("§6[" + session.mobName + "] §f" + session.mobVerse), false);
-        player.sendMessage(Text.literal("§eТвой ход! §fОтправь куплет: §a/freestyle mob submit <текст>"), false);
+        sendUi(player, session, session.feedback);
     }
 
     /** Submit one player verse; Gemini evaluates it against the current mob verse. */
@@ -101,7 +99,7 @@ public final class MobChallengeManager {
         if (server == null) return false;
         session.awaitingPlayer = false;
         session.judging = true;
-        player.sendMessage(Text.literal("§7Судья оценивает твой куплет..."), false);
+        sendUi(player, session, "Судья оценивает твой куплет...");
         String brief = "Раунд " + session.round + ". Куплет моба: " + session.mobVerse
             + ". Оцени рифмы, связность и уместность ответа. Не оценивай аудио.";
         GeminiAiJudge.judgeTranscript(transcript, "русский", player.getGameProfile().getName(),
@@ -122,10 +120,8 @@ public final class MobChallengeManager {
                 }
                 session.playerScore += points;
                 session.mobScore += 5; // Neutral baseline for generated NPC performance.
-                live.sendMessage(Text.literal("§6[Судья] §fТебе начислено §e" + points
-                    + "/10§f. " + comment), false);
-                live.sendMessage(Text.literal("§7Счёт после раунда: §b" + session.playerScore
-                    + " §f: §c" + session.mobScore), false);
+                session.feedback = "Оценка: " + points + "/10 — " + comment;
+                sendUi(live, session, session.feedback);
                 if (session.round >= TOTAL_ROUNDS) {
                     finish(server, session);
                 } else {
@@ -140,6 +136,7 @@ public final class MobChallengeManager {
         if (!ACTIVE.remove(session.playerId, session)) return;
         ServerPlayerEntity player = server.getPlayerManager().getPlayer(session.playerId);
         if (player == null) return;
+        BattleUiNetwork.close(player);
         String result = session.playerScore > session.mobScore ? "Ты победил!" :
             session.playerScore < session.mobScore ? "В этот раз победил моб." : "Ничья!";
         player.sendMessage(Text.literal("§6[FreestyleBattle] §fБаттл завершён. " + result
@@ -184,10 +181,14 @@ public final class MobChallengeManager {
             else if (player.getWorld() != mob.getWorld()
                 || player.squaredDistanceTo(mob) > MAX_DISTANCE_SQUARED) reason = "Баттл отменён: моб слишком далеко.";
             else if (now - session.startedAtTick >= MAX_DURATION_TICKS) reason = "Время баттла истекло.";
-            if (reason != null && ACTIVE.remove(entry.getKey(), session) && player != null) {
-                player.sendMessage(Text.literal("§6[FreestyleBattle] §7" + reason), false);
+            if (reason != null && ACTIVE.remove(entry.getKey(), session)) {
+                if (player != null) {
+                    BattleUiNetwork.close(player);
+                    player.sendMessage(Text.literal("§6[FreestyleBattle] §7" + reason), false);
+                }
             } else if (player != null && mob.isAlive()) {
                 mob.getLookControl().lookAt(player, 30.0F, 30.0F);
+                sendUi(player, session, session.feedback);
             }
         }
     }
@@ -199,7 +200,7 @@ public final class MobChallengeManager {
             player.sendMessage(Text.literal("У тебя нет активного баттла с мобом."), false);
             return false;
         }
-        player.sendMessage(Text.literal("§6[FreestyleBattle] §fБаттл с мобом отменён."), false);
+        BattleUiNetwork.close(player);
         return true;
     }
 
@@ -218,6 +219,14 @@ public final class MobChallengeManager {
         if (player != null) ACTIVE.remove(player.getUuid());
     }
 
+    private static void sendUi(ServerPlayerEntity player, MobChallenge session, String feedback) {
+        int elapsed = Math.max(0, player.getServer().getTicks() - session.startedAtTick);
+        int remaining = Math.max(0, (MAX_DURATION_TICKS - elapsed + 19) / 20);
+        BattleUiNetwork.send(player, "update", session.mobName, session.mobVerse,
+            session.round, session.playerScore, session.mobScore, remaining,
+            session.awaitingPlayer, session.judging, feedback);
+    }
+
     public static boolean isActive(ServerPlayerEntity player) {
         return player != null && ACTIVE.containsKey(player.getUuid());
     }
@@ -234,6 +243,7 @@ public final class MobChallengeManager {
         boolean awaitingPlayer;
         boolean judging;
         String mobVerse = "";
+        String feedback = "";
 
         MobChallenge(UUID playerId, MobEntity mob, int startedAtTick) {
             this.playerId = playerId;
