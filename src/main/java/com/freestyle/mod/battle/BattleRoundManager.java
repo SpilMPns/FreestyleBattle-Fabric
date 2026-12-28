@@ -223,7 +223,9 @@ public final class BattleRoundManager {
                         state.session(), state.theme(), state.seconds(), SERIES_BREAK_TICKS));
                     announce(server, "§6[Серия] §fСледующий раунд начнётся автоматически через 5 секунд.");
                 }
-                finishUi(server, state.session(), state.theme(), roundWinner,\n                    BattleScoreManager.score(state.session().firstId()), BattleScoreManager.score(state.session().secondId()));\n            }
+                finishUi(server, state.session(), state.theme(), roundWinner,
+                    BattleScoreManager.score(state.session().firstId()), BattleScoreManager.score(state.session().secondId()));
+            }
         }
     }
 
