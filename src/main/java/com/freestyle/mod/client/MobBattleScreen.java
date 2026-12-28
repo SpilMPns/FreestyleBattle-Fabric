@@ -98,14 +98,19 @@ public final class MobBattleScreen extends Screen {
             Text.literal("Раунд " + round + "/3     Счёт " + playerScore + " : " + mobScore
                 + "     " + secondsLeft + " сек."), this.width / 2, top + 47, 0xFFB8DFFF);
         context.fill(left + 14, top + 66, left + panelWidth - 14, top + 145, 0xAA080B12);
-        String[] lines = verse.split("\\n");
-        int y = top + 75;
-        for (int i = 0; i < Math.min(lines.length, 4); i++) {
-            context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(lines[i]), this.width / 2, y, 0xFFFFFFFF);
-            y += 14;
+        if ("pvp".equals(battleType)) {
+            context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("ТЕМА: " + theme), this.width / 2, top + 82, 0xFFFFFFFF);
+            context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Сейчас выступает: " + performer), this.width / 2, top + 108, 0xFFB8DFFF);
+        } else {
+            String[] lines = verse.split("\\n");
+            int y = top + 75;
+            for (int i = 0; i < Math.min(lines.length, 4); i++) {
+                context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(lines[i]), this.width / 2, y, 0xFFFFFFFF);
+                y += 14;
+            }
         }
-        String state = judging ? "Судья оценивает ответ..." :
-            awaitingPlayer ? "ТВОЙ ХОД — введи куплет ниже" : "Соперник готовит следующий ход...";
+        String state = finished ? "БАТТЛ ЗАВЕРШЁН" : judging ? "Судья оценивает ответ..." :
+            awaitingPlayer ? "ТВОЙ ХОД — введи куплет ниже" : "Сейчас выступает соперник...";
         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(state), this.width / 2, top + 148, 0xFFFFD36B);
         if (!feedback.isBlank()) context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(feedback), this.width / 2, top + 170, 0xFFB8DFFF);
         super.render(context, mouseX, mouseY, delta);
