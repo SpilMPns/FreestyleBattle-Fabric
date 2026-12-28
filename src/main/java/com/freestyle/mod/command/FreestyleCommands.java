@@ -77,7 +77,12 @@ public final class FreestyleCommands {
                     return 1;
                 }))
                 .then(literal("stop").executes(context ->
-                    MobChallengeManager.stop(context.getSource().getPlayerOrThrow()) ? 1 : 0)))
+                    MobChallengeManager.stop(context.getSource().getPlayerOrThrow()) ? 1 : 0))
+                .then(literal("submit")
+                    .then(argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                        .executes(context -> MobChallengeManager.submit(
+                            context.getSource().getPlayerOrThrow(),
+                            com.mojang.brigadier.arguments.StringArgumentType.getString(context, "text")) ? 1 : 0))))
             .then(literal("battle")
                 .then(literal("start")
                     .then(argument("opponent", EntityArgumentType.player())
