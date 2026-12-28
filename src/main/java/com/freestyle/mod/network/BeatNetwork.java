@@ -9,7 +9,7 @@ public final class BeatNetwork {
     private BeatNetwork() {}
 
     public static void register() {
-        PayloadTypeRegistry.playS2C().register(BeatPlaybackPayload.ID, BeatPlaybackPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(BeatPlaybackPayload.ID, BeatPlaybackPayload.CODEC);\n        PayloadTypeRegistry.playS2C().register(BattleUiPayload.ID, BattleUiPayload.CODEC);
     }
 
     public static void start(ServerPlayerEntity player, String beatId, long startAtMillis) {
