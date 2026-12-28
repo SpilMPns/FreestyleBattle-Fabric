@@ -26,6 +26,30 @@ public final class BattleUiNetwork {
         ServerPlayNetworking.send(player, new BattleUiPayload(data.toString()));
     }
 
+    public static void sendPvp(ServerPlayerEntity player, String theme, String performer,
+                                String firstName, String secondName, int turn,
+                                int firstScore, int secondScore, int secondsLeft,
+                                boolean playerTurn) {
+        if (player == null || !ServerPlayNetworking.canSend(player, BattleUiPayload.ID)) return;
+        JsonObject data = new JsonObject();
+        data.addProperty("action", "update");
+        data.addProperty("battleType", "pvp");
+        data.addProperty("theme", theme == null ? "" : theme);
+        data.addProperty("performer", performer == null ? "" : performer);
+        data.addProperty("firstName", firstName == null ? "" : firstName);
+        data.addProperty("secondName", secondName == null ? "" : secondName);
+        data.addProperty("round", turn + 1);
+        data.addProperty("playerScore", firstScore);
+        data.addProperty("mobScore", secondScore);
+        data.addProperty("secondsLeft", secondsLeft);
+        data.addProperty("awaitingPlayer", playerTurn);
+        data.addProperty("judging", false);
+        data.addProperty("feedback", "");
+        data.addProperty("opponent", performer == null ? "" : performer);
+        data.addProperty("verse", "");
+        ServerPlayNetworking.send(player, new BattleUiPayload(data.toString()));
+    }
+
     public static void close(ServerPlayerEntity player) {
         send(player, "close", "", "", 0, 0, 0, 0, false, false, "");
     }
