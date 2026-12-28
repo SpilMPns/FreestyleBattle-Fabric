@@ -8,7 +8,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
-/** Dedicated in-game UI for mob freestyle rounds; battle content is not sent to chat. */
+/** Dedicated in-game UI for mob and player freestyle rounds. */
 public final class MobBattleScreen extends Screen {
     private String opponent = "Соперник";
     private String battleType = "mob";
@@ -95,8 +95,9 @@ public final class MobBattleScreen extends Screen {
         context.fill(left, top, left + panelWidth, top + 3, 0xFFFFB52E);
         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("FREESTYLE BATTLE"), this.width / 2, top + 12, 0xFFFFC45C);
         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Соперник: " + opponent), this.width / 2, top + 30, 0xFFFFFFFF);
+        String roundLabel = "pvp".equals(battleType) ? "Ход " + round + "/2" : "Раунд " + round + "/3";
         context.drawCenteredTextWithShadow(this.textRenderer,
-            Text.literal("Раунд " + round + "/3     Счёт " + playerScore + " : " + mobScore
+            Text.literal(roundLabel + "     Счёт " + playerScore + " : " + mobScore
                 + "     " + secondsLeft + " сек."), this.width / 2, top + 47, 0xFFB8DFFF);
         context.fill(left + 14, top + 66, left + panelWidth - 14, top + 145, 0xAA080B12);
         if ("pvp".equals(battleType)) {
