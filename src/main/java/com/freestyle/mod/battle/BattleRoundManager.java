@@ -5,6 +5,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import com.freestyle.mod.client.BeatCatalog;
 import com.freestyle.mod.network.BeatNetwork;
+import com.freestyle.mod.network.BattleUiNetwork;
 
 import java.util.Map;
 import java.util.UUID;
@@ -60,6 +61,7 @@ public final class BattleRoundManager {
             musicEnabled ? 1 : 0, 0);
         ACTIVE.put(key, state);
         sendBeatPlayback(moderator.getServer(), session, musicEnabled ? beat.id() : null);
+        sendUi(moderator.getServer(), state);
         announce(moderator.getServer(), "§6[Раунд] §fТема: §e" + cleanTheme
             + "§f. Выступает §b" + session.firstName() + "§f — " + seconds + " сек. Бит §d"
             + (musicEnabled ? beat.id() + "§f (" + String.format(java.util.Locale.ROOT, "%.1f", beat.bpm())
@@ -122,6 +124,7 @@ public final class BattleRoundManager {
             return false;
         }
         sendBeatPlayback(moderator.getServer(), removed.session(), null);
+        closeUi(moderator.getServer(), removed.session());
         announce(moderator.getServer(), "§6[Раунд] §fРаунд остановлен модератором.");
         return true;
     }
@@ -197,8 +200,11 @@ public final class BattleRoundManager {
                 }
             }
             if (remaining > 0) {
-                ACTIVE.replace(entry.getKey(), state, state.withClock(remaining, beatCountdown,
-                    state.beatIndex() + (state.bpm() > 0.0 && state.beatTicksRemaining() <= 1 ? 1 : 0)));
+                RoundState updated = state.withClock(remaining, beatCountdown,
+                    state.beatIndex() + (state.bpm() > 0.0 && state.beatTicksRemaining() <= 1 ? 1 : 0));
+                if (ACTIVE.replace(entry.getKey(), state, updated) && remaining % TICKS_PER_SECOND == 0) {
+                    sendUi(server, updated);
+                }
                 continue;
             }
             if (state.turn() == 0) {
@@ -207,11 +213,13 @@ public final class BattleRoundManager {
                     state.beatId(), state.bpm(),
                     state.bpm() > 0.0 ? 1 : 0, 0);
                 if (ACTIVE.replace(entry.getKey(), state, next)) {
+                    sendUi(server, next);
                     announce(server, "§6[Раунд] §fВремя! Теперь выступает §c"
                         + state.session().secondName() + "§f — " + state.seconds() + " сек. Тема: §e" + state.theme());
                 }
             } else if (ACTIVE.remove(entry.getKey(), state)) {
                 sendBeatPlayback(server, state.session(), null);
+                closeUi(server, state.session());
                 int firstDelta = BattleScoreManager.score(state.session().firstId()) - state.firstScoreBefore();
                 int secondDelta = BattleScoreManager.score(state.session().secondId()) - state.secondScoreBefore();
                 String roundWinner = firstDelta > secondDelta ? state.session().firstName()
@@ -245,6 +253,31 @@ public final class BattleRoundManager {
             : "Музыка выключена";
         return "Тема: " + state.theme() + "; выступает: " + performer + "; осталось: "
             + secondsLeft + " сек.; " + music + ".";
+    }
+
+    private static void sendUi(MinecraftServer server, RoundState state) {
+        if (server == null || state == null) return;
+        BattleManager.BattleSession session = state.session();
+        ServerPlayerEntity first = server.getPlayerManager().getPlayer(session.firstId());
+        ServerPlayerEntity second = server.getPlayerManager().getPlayer(session.secondId());
+        String performer = state.turn() == 0 ? session.firstName() : session.secondName();
+        int secondsLeft = (state.ticksRemaining() + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND;
+        int firstScore = BattleScoreManager.score(session.firstId());
+        int secondScore = BattleScoreManager.score(session.secondId());
+        if (first != null) {
+            BattleUiNetwork.sendPvp(first, state.theme(), performer, session.firstName(),
+                session.secondName(), state.turn(), firstScore, secondScore, secondsLeft, state.turn() == 0);
+        }
+        if (second != null) {
+            BattleUiNetwork.sendPvp(second, state.theme(), performer, session.secondName(),
+                session.firstName(), state.turn(), secondScore, firstScore, secondsLeft, state.turn() == 1);
+        }
+    }
+
+    private static void closeUi(MinecraftServer server, BattleManager.BattleSession session) {
+        if (server == null || session == null) return;
+        BattleUiNetwork.close(server.getPlayerManager().getPlayer(session.firstId()));
+        BattleUiNetwork.close(server.getPlayerManager().getPlayer(session.secondId()));
     }
 
     private static void sendBeatPlayback(MinecraftServer server, BattleManager.BattleSession session, String beatId) {
@@ -292,6 +325,7 @@ public final class BattleRoundManager {
     public static void clear(BattleManager.BattleSession session, MinecraftServer server) {
         if (session != null) {
             sendBeatPlayback(server, session, null);
+            closeUi(server, session);
             ACTIVE.remove(session.firstId());
             SERIES.remove(session.firstId());
             PENDING_SERIES_ROUNDS.remove(session.firstId());
