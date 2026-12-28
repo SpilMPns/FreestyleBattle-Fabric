@@ -110,18 +110,18 @@ public final class MobChallengeManager {
                 ServerPlayerEntity live = server.getPlayerManager().getPlayer(session.playerId);
                 if (live == null) return;
                 session.judging = false;
+                int points;
+                String comment;
                 if (error != null) {
-                    session.awaitingPlayer = true;
-                    Throwable cause = error.getCause() != null ? error.getCause() : error;
-                    live.sendMessage(Text.literal("§cНе удалось получить оценку: " + cause.getMessage()
-                        + ". Попробуй отправить куплет ещё раз."), false);
-                    return;
+                    points = offlineScore(transcript);
+                    comment = "Офлайн-оценка по объёму и разнообразию слов (Gemini недоступен).";
+                } else {
+                    points = Math.max(0, Math.min(10, Math.round(verdict.score() / 10.0f)));
+                    comment = verdict.comment().replaceAll("[\\r\\n]+", " ");
+                    if (comment.length() > 160) comment = comment.substring(0, 160);
                 }
-                int points = Math.max(0, Math.min(10, Math.round(verdict.score() / 10.0f)));
                 session.playerScore += points;
                 session.mobScore += 5; // Neutral baseline for generated NPC performance.
-                String comment = verdict.comment().replaceAll("[\\r\\n]+", " ");
-                if (comment.length() > 160) comment = comment.substring(0, 160);
                 live.sendMessage(Text.literal("§6[Судья] §fТебе начислено §e" + points
                     + "/10§f. " + comment), false);
                 live.sendMessage(Text.literal("§7Счёт после раунда: §b" + session.playerScore
@@ -144,6 +144,14 @@ public final class MobChallengeManager {
             session.playerScore < session.mobScore ? "В этот раз победил моб." : "Ничья!";
         player.sendMessage(Text.literal("§6[FreestyleBattle] §fБаттл завершён. " + result
             + " Итоговый счёт: §b" + session.playerScore + " §f: §c" + session.mobScore), false);
+    }
+
+    private static int offlineScore(String transcript) {
+        String[] words = transcript.toLowerCase(java.util.Locale.ROOT).split("[^\\p{L}\\p{N}]+");
+        java.util.Set<String> unique = new java.util.HashSet<>();
+        for (String word : words) if (word.length() > 2) unique.add(word);
+        if (unique.isEmpty()) return 0;
+        return Math.min(10, 2 + unique.size() / 3);
     }
 
     private static String fallbackVerse(String mobName, int round) {
