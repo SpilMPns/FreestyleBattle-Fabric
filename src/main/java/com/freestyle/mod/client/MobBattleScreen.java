@@ -11,6 +11,9 @@ import net.minecraft.text.Text;
 /** Dedicated in-game UI for mob freestyle rounds; battle content is not sent to chat. */
 public final class MobBattleScreen extends Screen {
     private String opponent = "Соперник";
+    private String battleType = "mob";
+    private String theme = "";
+    private String performer = "";
     private String verse = "";
     private int round = 1;
     private int playerScore;
@@ -31,6 +34,9 @@ public final class MobBattleScreen extends Screen {
         JsonObject data = JsonParser.parseString(json).getAsJsonObject();
         finished = data.has("action") && "finish".equals(data.get("action").getAsString());
         opponent = string(data, "opponent", opponent);
+        battleType = string(data, "battleType", battleType);
+        theme = string(data, "theme", theme);
+        performer = string(data, "performer", performer);
         verse = string(data, "verse", verse);
         round = number(data, "round", round);
         playerScore = number(data, "playerScore", playerScore);
@@ -63,7 +69,7 @@ public final class MobBattleScreen extends Screen {
             .dimensions(left + 18, top + 184, panelWidth - 36, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Сдаться / закрыть баттл"), button -> {
             if (this.client != null && this.client.player != null) {
-                this.client.player.networkHandler.sendChatCommand("freestyle mob stop");
+                this.client.player.networkHandler.sendChatCommand("freestyle mob".equals(battleType) ? "freestyle mob stop" : "freestyle battle stop");
             }
         }).dimensions(left + 18, top + 210, panelWidth - 36, 20).build());
     }
@@ -72,7 +78,7 @@ public final class MobBattleScreen extends Screen {
         if (!awaitingPlayer || judging || answer == null || this.client == null || this.client.player == null) return;
         String text = answer.getText().replaceAll("[\\r\\n]+", " ").replaceAll("\\p{Cntrl}", " ").trim();
         if (text.isEmpty()) return;
-        this.client.player.networkHandler.sendChatCommand("freestyle mob submit " + text);
+        this.client.player.networkHandler.sendChatCommand(("pvp".equals(battleType)\n            ? "freestyle battle transcript " : "freestyle mob submit ") + text);
         awaitingPlayer = false;
         judging = true;
         answer.setEditable(false);
