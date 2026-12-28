@@ -45,7 +45,7 @@ public final class BattleUiNetwork {
         data.addProperty("awaitingPlayer", playerTurn);
         data.addProperty("judging", false);
         data.addProperty("feedback", "");
-        data.addProperty("opponent", performer == null ? "" : performer);
+        data.addProperty("opponent", secondName == null ? "" : secondName);
         data.addProperty("verse", "");
         ServerPlayNetworking.send(player, new BattleUiPayload(data.toString()));
     }
