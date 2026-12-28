@@ -10,6 +10,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import com.freestyle.mod.network.BeatPlaybackPayload;
+import com.freestyle.mod.network.BattleUiPayload;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
@@ -34,6 +37,27 @@ public final class FreestyleClient implements ClientModInitializer {
             if (payload.action().equals("start")) BeatTrackPlayer.start(payload.beatId(), payload.startAtMillis());
             else if (payload.action().equals("stop")) BeatTrackPlayer.stop();
         });
+        ClientPlayNetworking.registerGlobalReceiver(BattleUiPayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                JsonObject data = JsonParser.parseString(payload.json()).getAsJsonObject();
+                String action = data.has("action") ? data.get("action").getAsString() : "update";
+                if ("close".equals(action)) {
+                    if (context.client().currentScreen instanceof MobBattleScreen) {
+                        context.client().setScreen(null);
+                    }
+                    return;
+                }
+                MobBattleScreen screen;
+                if (context.client().currentScreen instanceof MobBattleScreen current) {
+                    screen = current;
+                } else {
+                    screen = new MobBattleScreen();
+                    context.client().setScreen(screen);
+                }
+                screen.apply(payload.json());
+            });
+        });
+
         toggleBeat = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.freestyle.toggle_beat",
             InputUtil.Type.KEYSYM,
