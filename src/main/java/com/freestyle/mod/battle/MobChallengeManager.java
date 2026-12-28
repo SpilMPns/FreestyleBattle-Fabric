@@ -68,10 +68,7 @@ public final class MobChallengeManager {
                 if (ACTIVE.get(session.playerId) != session) return;
                 deliverMobVerse(server, session, error == null && verse != null && !verse.isBlank()
                     ? verse : fallback);
-                if (error != null) {
-                    ServerPlayerEntity live = server.getPlayerManager().getPlayer(session.playerId);
-                    if (live != null) live.sendMessage(Text.literal("§7Gemini недоступен: использован встроенный куплет."), false);
-                }
+                if (error != null) session.feedback = "Gemini недоступен — использован встроенный куплет.";
             }));
     }
 
@@ -136,11 +133,11 @@ public final class MobChallengeManager {
         if (!ACTIVE.remove(session.playerId, session)) return;
         ServerPlayerEntity player = server.getPlayerManager().getPlayer(session.playerId);
         if (player == null) return;
-        BattleUiNetwork.close(player);
         String result = session.playerScore > session.mobScore ? "Ты победил!" :
             session.playerScore < session.mobScore ? "В этот раз победил моб." : "Ничья!";
-        player.sendMessage(Text.literal("§6[FreestyleBattle] §fБаттл завершён. " + result
-            + " Итоговый счёт: §b" + session.playerScore + " §f: §c" + session.mobScore), false);
+        BattleUiNetwork.send(player, "finish", session.mobName, session.mobVerse,
+            session.round, session.playerScore, session.mobScore, 0, false, false,
+            result + " Итоговый счёт: " + session.playerScore + " : " + session.mobScore);
     }
 
     private static int offlineScore(String transcript) {
