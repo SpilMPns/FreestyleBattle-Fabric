@@ -18,6 +18,7 @@ public final class MobBattleScreen extends Screen {
     private int secondsLeft = 180;
     private boolean awaitingPlayer;
     private boolean judging;
+    private String feedback = "";
     private TextFieldWidget answer;
 
     public MobBattleScreen() {
@@ -34,6 +35,7 @@ public final class MobBattleScreen extends Screen {
         secondsLeft = number(data, "secondsLeft", secondsLeft);
         awaitingPlayer = data.has("awaitingPlayer") && data.get("awaitingPlayer").getAsBoolean();
         judging = data.has("judging") && data.get("judging").getAsBoolean();
+        feedback = string(data, "feedback", feedback);
     }
 
     private static String string(JsonObject o, String key, String fallback) {
@@ -96,6 +98,7 @@ public final class MobBattleScreen extends Screen {
         String state = judging ? "Судья оценивает ответ..." :
             awaitingPlayer ? "ТВОЙ ХОД — введи куплет ниже" : "Соперник готовит следующий ход...";
         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(state), this.width / 2, top + 148, 0xFFFFD36B);
+        if (!feedback.isBlank()) context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(feedback), this.width / 2, top + 234, 0xFFB8DFFF);
         super.render(context, mouseX, mouseY, delta);
     }
 
